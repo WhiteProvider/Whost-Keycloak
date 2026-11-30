@@ -385,7 +385,7 @@ ci-dessus. Voir le [retour arrière](rollback.md).
    aligner `@keycloakify/keycloak-account-ui`, `@keycloakify/keycloak-ui-shared` et
    `@keycloakify/email-native` sur la version cible (`npm view <paquet> versions`, ex. `~260700.x` pour 26.7),
    puis `npx keycloakify sync-extensions` et comparer les fichiers personnalisés (`src/keycloak-theme/.gitignore`,
-   section « Owned files ») ; publier une nouvelle release (ex. `v1.2.0`).
+   section « Owned files ») ; publier une nouvelle release (ex. `2026.11.1`).
    Fait pour 26.8.0 : espace compte 26.7 (`~260700`, dernière publiée), e-mails `260007` (seule publiée,
    les modèles plus récents viennent du thème `base`).
 4. **Répéter sur une copie** : restaurer une sauvegarde de la base Keycloak dans une base de test et y

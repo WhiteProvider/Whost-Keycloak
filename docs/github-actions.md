@@ -9,6 +9,7 @@ Workflow : [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 | Pull request           |    ✓     |   ✓   |             ✓              |                  |
 | Push sur `main`        |    ✓     |   ✓   |             ✓              |                  |
 | Release GitHub publiée |    ✓     |   ✓   |                            |        ✓         |
+| Relance par tag        |    ✓     |   ✓   |                            |        ✓         |
 
 - **checks** : `npm ci`, `typecheck`, `lint`, `prettier --check`, `npm test`, `build-keycloak-theme`, liste des
   JAR produits, artefact `keycloak-theme-jar`.
@@ -23,11 +24,12 @@ Workflow : [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 ## Image publiée
 
 ```
-ghcr.io/OWNER/whiteprovider-identity:VERSION
+ghcr.io/OWNER/whost-keycloak:VERSION
 ```
 
 - `OWNER` = `github.repository_owner` (mis en minuscules par `docker/metadata-action`).
-- `VERSION` = tag de la release sans le `v` : release `v1.0.0` → `:1.0.0`, `v1.0.1` → `:1.0.1`, `v1.1.0` → `:1.1.0`.
+- `VERSION` suit le format `AAAA.MM.VERSION`. Le compteur commence à 1 chaque mois. Le tag
+  `2027.01.1` garde son zéro initial dans la version de l’image. Le préfixe `v` est facultatif.
 - Pas de tag `latest` ni de tag flottant : chaque déploiement référence une version immuable.
 - Plateforme `linux/amd64`.
 
@@ -41,11 +43,14 @@ ghcr.io/OWNER/whiteprovider-identity:VERSION
 ## Publier une version
 
 1. Fusionner les changements sur `main` (CI verte).
-2. GitHub → _Releases_ → _Draft a new release_ → tag `v1.3.0` (créé sur `main`) → _Publish release_.
+2. Dans **Releases**, créer le tag sur `main`, par exemple `2026.11.1`, puis publier la release.
 3. Suivre le workflow : `checks`, `e2e`, puis `publish`.
-4. Vérifier le paquet : GitHub → profil/organisation → _Packages_ → `whiteprovider-identity`.
+4. Vérifier l’image dans le paquet `whost-keycloak` de l’organisation.
 
-Première publication : le paquet est créé **privé**. Au choix :
+Pour relancer la publication d’une release existante, ouvrir **Actions → CI → Run workflow** sur
+`main` et renseigner `release_tag`. Les tests et la construction utilisent le commit du tag.
+
+GitHub crée le paquet **privé** lors de sa première publication. Pour le déploiement, deux accès sont possibles.
 
 - le rendre public (_Package settings → Change visibility_) si l'image ne contient rien de confidentiel
   (c'est le cas : thèmes et Keycloak officiel, aucun secret) ;
@@ -58,9 +63,9 @@ avec le rôle _Write_ si la publication est refusée.
 ## Construire et publier manuellement (dépannage)
 
 ```bash
-docker build --platform linux/amd64 --build-arg THEME_VERSION=1.3.0 \
-  -t ghcr.io/OWNER/whiteprovider-identity:1.3.0 .
-docker push ghcr.io/OWNER/whiteprovider-identity:1.3.0
+docker build --platform linux/amd64 --build-arg THEME_VERSION=2026.11.1 \
+  -t ghcr.io/OWNER/whost-keycloak:2026.11.1 .
+docker push ghcr.io/OWNER/whost-keycloak:2026.11.1
 ```
 
 Arguments de build disponibles :
@@ -76,7 +81,7 @@ Arguments de build disponibles :
 
 `KEYCLOAK_DB` ne fait qu'optimiser le démarrage : avec `command: ["start"]`, l'image démarre aussi sur
 l'autre base (reconstruction automatique). Image dédiée à MariaDB :
-`docker build --build-arg KEYCLOAK_DB=mariadb --build-arg THEME_VERSION=1.3.0 -t ghcr.io/OWNER/whiteprovider-identity:1.3.0-mariadb .`
+`docker build --build-arg KEYCLOAK_DB=mariadb --build-arg THEME_VERSION=2026.11.1 -t ghcr.io/OWNER/whost-keycloak:2026.11.1-mariadb .`
 
 Préfixe `KEYCLOAK_` et non `KC_` : pendant le build, les arguments deviennent des variables d'environnement
 et Keycloak interprète toute variable `KC_*`.

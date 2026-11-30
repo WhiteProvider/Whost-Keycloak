@@ -1,7 +1,7 @@
 name: CI
 
 # Vérifications à chaque PR et push sur main ; publication de l'image sur GHCR
-# uniquement à la publication d'une release GitHub (tag vX.Y.Z).
+# à la publication d'une release GitHub ou lors de sa relance manuelle.
 # Aucun déploiement : la mise en production se fait manuellement dans Coolify.
 on:
     pull_request:
@@ -9,23 +9,61 @@ on:
         branches: [main]
     release:
         types: [published]
+    workflow_dispatch:
+        inputs:
+            release_tag:
+                description: Tag d'une release publiée (AAAA.MM.VERSION)
+                type: string
+                required: true
 
 permissions:
     contents: read
 
 concurrency:
-    group: ci-${{ github.ref }}
+    group: ci-${{ inputs.release_tag || github.event.release.tag_name || github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-    IMAGE_NAME: whiteprovider-identity
+    IMAGE_NAME: whost-keycloak
 
 jobs:
     checks:
         name: Vérifications et JAR de thèmes
         runs-on: ubuntu-latest
+        env:
+            THEME_VERSION: 0.0.0-dev
+        outputs:
+            release_version: ${{ steps.version.outputs.version }}
+            commit: ${{ steps.source.outputs.commit }}
         steps:
-            - uses: actions/checkout@v4
+            - name: Version de la release
+              id: version
+              if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+              env:
+                  RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  if [[ ! "$RELEASE_TAG" =~ ^v?([0-9]{4}\.(0[1-9]|1[0-2])\.[1-9][0-9]*)$ ]]; then
+                      echo "::error::Utiliser un tag AAAA.MM.VERSION, par exemple 2026.11.1."
+                      exit 1
+                  fi
+                  version="${BASH_REMATCH[1]}"
+                  ref="$GITHUB_SHA"
+                  if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+                      if [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.draft')" != false ]]; then
+                          echo "::error::Le tag doit correspondre à une release publiée."
+                          exit 1
+                      fi
+                      ref="refs/tags/$RELEASE_TAG"
+                  fi
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+                  echo "ref=$ref" >> "$GITHUB_OUTPUT"
+                  echo "THEME_VERSION=$version" >> "$GITHUB_ENV"
+
+            - id: source
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ steps.version.outputs.ref }}
 
             - uses: actions/setup-node@v4
               with:
@@ -44,15 +82,6 @@ jobs:
             - run: npm run lint
             - run: npx prettier --check .
             - run: npm test
-
-            - name: Version du thème
-              run: |
-                  if [[ "${{ github.event_name }}" == "release" ]]; then
-                      TAG="${{ github.event.release.tag_name }}"
-                      echo "THEME_VERSION=${TAG#v}" >> "$GITHUB_ENV"
-                  else
-                      echo "THEME_VERSION=0.0.0-dev" >> "$GITHUB_ENV"
-                  fi
 
             - run: npm run build-keycloak-theme
 
@@ -89,6 +118,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.checks.outputs.release_version && needs.checks.outputs.commit || '' }}
 
             - uses: actions/setup-node@v4
               with:
@@ -144,7 +175,7 @@ jobs:
 
     docker:
         name: Construction de l'image (sans publication)
-        if: github.event_name != 'release'
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
         needs: checks
         runs-on: ubuntu-latest
         steps:
@@ -162,7 +193,7 @@ jobs:
 
     publish:
         name: Publication GHCR
-        if: github.event_name == 'release'
+        if: needs.checks.outputs.release_version != ''
         needs: [checks, e2e]
         runs-on: ubuntu-latest
         permissions:
@@ -170,6 +201,9 @@ jobs:
             packages: write
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.checks.outputs.commit }}
+                  persist-credentials: false
 
             - uses: docker/setup-buildx-action@v3
 
@@ -187,7 +221,9 @@ jobs:
                   flavor: |
                       latest=false
                   tags: |
-                      type=semver,pattern={{version}}
+                      type=raw,value=${{ needs.checks.outputs.release_version }}
+                  labels: |
+                      org.opencontainers.image.revision=${{ needs.checks.outputs.commit }}
 
             - uses: docker/build-push-action@v6
               with:
