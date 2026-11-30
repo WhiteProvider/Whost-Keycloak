@@ -1,0 +1,202 @@
+name: CI
+
+# Vérifications à chaque PR et push sur main ; publication de l'image sur GHCR
+# uniquement à la publication d'une release GitHub (tag vX.Y.Z).
+# Aucun déploiement : la mise en production se fait manuellement dans Coolify.
+on:
+    pull_request:
+    push:
+        branches: [main]
+    release:
+        types: [published]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    IMAGE_NAME: whiteprovider-identity
+
+jobs:
+    checks:
+        name: Vérifications et JAR de thèmes
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: 21
+                  cache: maven
+                  cache-dependency-path: keycloak-extensions/*/pom.xml
+
+            - run: npm ci
+            - run: npm run typecheck
+            - run: npm run lint
+            - run: npx prettier --check .
+            - run: npm test
+
+            - name: Version du thème
+              run: |
+                  if [[ "${{ github.event_name }}" == "release" ]]; then
+                      TAG="${{ github.event.release.tag_name }}"
+                      echo "THEME_VERSION=${TAG#v}" >> "$GITHUB_ENV"
+                  else
+                      echo "THEME_VERSION=0.0.0-dev" >> "$GITHUB_ENV"
+                  fi
+
+            - run: npm run build-keycloak-theme
+
+            - name: JAR produits
+              run: ls -la dist_keycloak/*.jar
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: keycloak-theme-jar
+                  path: dist_keycloak/*.jar
+                  if-no-files-found: error
+
+            - name: Extension Turnstile (tests + JAR)
+              run: mvn -B -f keycloak-extensions/turnstile/pom.xml package
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: turnstile-extension-jar
+                  path: keycloak-extensions/turnstile/target/whiteprovider-turnstile.jar
+                  if-no-files-found: error
+
+            - name: Extension code e-mail (tests + JAR)
+              run: mvn -B -f keycloak-extensions/email-code/pom.xml package
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: email-code-extension-jar
+                  path: keycloak-extensions/email-code/target/whiteprovider-email-code.jar
+                  if-no-files-found: error
+
+    e2e:
+        name: Bout en bout (Keycloak 26.8.2 local)
+        needs: checks
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: 21
+
+            - run: npm ci
+            - run: npx playwright install --with-deps chromium
+
+            - uses: actions/download-artifact@v4
+              with:
+                  name: keycloak-theme-jar
+                  path: dist_keycloak
+
+            - uses: actions/download-artifact@v4
+              with:
+                  name: turnstile-extension-jar
+                  path: keycloak-extensions/turnstile/target
+
+            - uses: actions/download-artifact@v4
+              with:
+                  name: email-code-extension-jar
+                  path: keycloak-extensions/email-code/target
+
+            - name: Démarrage de Keycloak (base H2 jetable, realms de test)
+              run: |
+                  bash e2e/start-keycloak.sh > keycloak.log 2>&1 &
+                  for _ in $(seq 1 90); do
+                      if curl -fs http://localhost:8089/realms/nexora/.well-known/openid-configuration > /dev/null; then
+                          exit 0
+                      fi
+                      sleep 2
+                  done
+                  cat keycloak.log
+                  exit 1
+
+            - run: npx playwright test
+              env:
+                  SCREENSHOTS_DIR: test-results/screenshots
+
+            - if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: e2e-report
+                  path: |
+                      test-results
+                      keycloak.log
+
+    docker:
+        name: Construction de l'image (sans publication)
+        if: github.event_name != 'release'
+        needs: checks
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: docker/setup-buildx-action@v3
+            - uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  platforms: linux/amd64
+                  push: false
+                  build-args: |
+                      THEME_VERSION=0.0.0-dev
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+
+    publish:
+        name: Publication GHCR
+        if: github.event_name == 'release'
+        needs: [checks, e2e]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: docker/setup-buildx-action@v3
+
+            - uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
+                  # Versions immuables uniquement : pas de tag « latest ».
+                  flavor: |
+                      latest=false
+                  tags: |
+                      type=semver,pattern={{version}}
+
+            - uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  platforms: linux/amd64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  build-args: |
+                      THEME_VERSION=${{ steps.meta.outputs.version }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max

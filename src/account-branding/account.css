@@ -1,0 +1,695 @@
+@import "@fontsource-variable/inter";
+
+/* Keycloak renders the native controls. These tokens also reach its portalled menus and dialogs. */
+:root,
+:root.pf-v5-theme-dark {
+    --wp-account-primary: var(--brand-primary-light);
+    --wp-account-primary-foreground: var(--brand-primary-foreground-light);
+    --wp-account-accent: var(--brand-secondary-light);
+    --wp-account-primary-hover: color-mix(
+        in oklab,
+        var(--wp-account-primary) 88%,
+        var(--wp-account-primary-foreground)
+    );
+    --wp-account-link: color-mix(in oklab, var(--wp-account-accent) 72%, var(--wp-account-ink));
+    --wp-account-selected: color-mix(in oklab, var(--wp-account-accent) 10%, var(--wp-account-surface));
+    --wp-account-art-ink: color-mix(in oklab, var(--wp-account-accent) 58%, var(--wp-account-ink));
+    --wp-account-ground: #f5f7fb;
+    --wp-account-surface: #fff;
+    --wp-account-inset: #f0f3f8;
+    --wp-account-ink: #151e30;
+    --wp-account-muted: #515e73;
+    --wp-account-line: #dbe2ec;
+    --wp-account-field-line: #8693a7;
+    --wp-account-pad: clamp(20px, 4.2vw, 68px);
+    --wp-account-panel-pad: clamp(19px, 3vw, 38px);
+
+    --pf-v5-global--Color--100: var(--wp-account-ink);
+    --pf-v5-global--Color--200: var(--wp-account-muted);
+    --pf-v5-global--BackgroundColor--100: var(--wp-account-surface);
+    --pf-v5-global--BackgroundColor--200: var(--wp-account-ground);
+    --pf-v5-global--BorderColor--100: var(--wp-account-line);
+    --pf-v5-global--primary-color--100: var(--wp-account-primary);
+    --pf-v5-global--primary-color--200: var(--wp-account-primary-hover);
+    --pf-v5-global--active-color--100: var(--wp-account-accent);
+    --pf-v5-global--link--Color: var(--wp-account-link);
+    --pf-v5-global--link--Color--hover: var(--wp-account-ink);
+    --pf-v5-global--link--Color--light: var(--wp-account-link);
+    --pf-v5-global--link--Color--dark: var(--wp-account-link);
+    --pf-v5-global--FontFamily--text: var(--wp-font-sans);
+    --pf-v5-global--FontFamily--heading: var(--wp-font-sans);
+    --pf-v5-global--FontFamily--text--vf: var(--wp-font-sans);
+    --pf-v5-global--FontFamily--heading--vf: var(--wp-font-sans);
+}
+
+:root.pf-v5-theme-dark {
+    --wp-account-primary: var(--brand-primary-dark);
+    --wp-account-primary-foreground: var(--brand-primary-foreground-dark);
+    --wp-account-accent: var(--brand-secondary-dark);
+    --wp-account-ground: #10141d;
+    --wp-account-surface: #191f2c;
+    --wp-account-inset: #222b3a;
+    --wp-account-ink: #f0f3f9;
+    --wp-account-muted: #adbace;
+    --wp-account-line: #343f52;
+    --wp-account-field-line: #78869e;
+}
+
+.wp-account {
+    background: var(--wp-account-ground);
+    color: var(--wp-account-ink);
+}
+
+.wp-account ::selection {
+    background: color-mix(in oklab, var(--wp-account-accent) 23%, var(--wp-account-surface));
+    color: var(--wp-account-ink);
+}
+
+.wp-account > .pf-v5-c-page__main {
+    background: var(--wp-account-ground);
+    scrollbar-color: var(--wp-account-field-line) transparent;
+}
+
+.wp-account :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--wp-account-link);
+    outline-offset: 2px;
+}
+
+.wp-account .wp-account-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    min-height: 72px;
+    padding: 10px clamp(14px, 2.4vw, 36px);
+    background: var(--wp-account-surface);
+    border-block-end: 1px solid var(--wp-account-line);
+}
+
+.wp-account-header-start,
+.wp-account-header-actions,
+.wp-account-brand,
+.wp-account .wp-account-user {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.wp-account-header-start {
+    gap: 14px;
+}
+
+.wp-account-header-actions {
+    gap: 12px;
+    margin-inline-start: auto;
+}
+
+.wp-account-brand {
+    gap: 13px;
+    min-height: 44px;
+    border-radius: 8px;
+    color: var(--wp-account-ink);
+    text-decoration: none;
+}
+
+.wp-account-brand:hover {
+    color: var(--wp-account-link);
+    text-decoration: none;
+}
+
+.wp-account-brand-lockup {
+    display: block;
+    width: auto;
+    height: 27px;
+}
+
+.wp-account-brand-mark,
+.wp-account-brand-mark-dark {
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+}
+
+.wp-account-brand-mark-dark,
+.pf-v5-theme-dark .wp-account-brand-mark:has(+ .wp-account-brand-mark-dark) {
+    display: none;
+}
+
+.pf-v5-theme-dark .wp-account-brand-mark-dark {
+    display: block;
+}
+
+.wp-account-brand-title {
+    display: grid;
+    gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+}
+
+.wp-account-brand-lockup + .wp-account-brand-title {
+    border-inline-start: 1px solid var(--wp-account-line);
+    padding-inline-start: 13px;
+}
+
+.wp-account-brand-title span {
+    color: var(--wp-account-muted);
+    font-size: 0.75rem;
+}
+
+.wp-account .wp-account-header button.wp-account-nav-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 11px;
+    color: var(--wp-account-muted);
+}
+
+.wp-account .wp-account-header .wp-account-user {
+    display: flex;
+    gap: 9px;
+    min-height: 44px;
+    padding: 4px 10px 4px 5px;
+    border: 1px solid var(--wp-account-line);
+    border-radius: 24px;
+    background: var(--wp-account-surface);
+    color: var(--wp-account-ink);
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 620;
+}
+
+.wp-account
+    .wp-account-header
+    :is(.wp-account-user, .wp-account-nav-toggle):is(:hover, [aria-expanded="true"]) {
+    background: var(--wp-account-inset);
+    color: var(--wp-account-ink);
+}
+
+.wp-account-avatar,
+.wp-account-brand-symbol {
+    display: grid;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--wp-account-selected);
+    color: var(--wp-account-link);
+    overflow: hidden;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.wp-account-user-name {
+    overflow: hidden;
+    max-inline-size: 24ch;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wp-account .wp-account-referrer {
+    color: var(--wp-account-link);
+    overflow-wrap: anywhere;
+}
+
+.wp-account .wp-account-sidebar {
+    --pf-v5-c-page__sidebar--Width: min(268px, 85vw);
+    --pf-v5-c-page__sidebar--m-light--BackgroundColor: var(--wp-account-surface);
+    --pf-v5-c-page__sidebar--m-light--BorderRightColor: var(--wp-account-line);
+    --pf-v5-c-page__sidebar-body--PaddingLeft: 13px;
+    --pf-v5-c-page__sidebar-body--PaddingRight: 13px;
+}
+
+.wp-account-sidebar nav {
+    padding-block: 22px;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__list {
+    display: grid;
+    gap: 5px;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__link,
+.wp-account-sidebar .pf-v5-c-nav__link-text {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__link {
+    min-height: 46px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    color: var(--wp-account-muted);
+    font-size: 0.875rem;
+    font-weight: 570;
+    line-height: 1.35;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__link::before,
+.wp-account-sidebar .pf-v5-c-nav__link::after,
+.wp-account-sidebar .pf-v5-c-nav__item.pf-m-expandable::before {
+    display: none;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__link:hover {
+    background: var(--wp-account-inset);
+    color: var(--wp-account-ink);
+}
+
+.wp-account .wp-account-sidebar .pf-v5-c-nav__link[aria-current="page"] {
+    background: var(--wp-account-selected);
+    color: var(--wp-account-link);
+    font-weight: 680;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__item.pf-m-current > button {
+    color: var(--wp-account-ink);
+    font-weight: 680;
+}
+
+.wp-account-nav-icon {
+    flex: none;
+}
+
+.wp-account-sidebar .pf-v5-c-nav__subnav {
+    margin: 5px 0 5px 20px;
+    padding: 0 0 0 7px;
+    border-inline-start: 1px solid var(--wp-account-line);
+}
+
+.wp-account-sidebar .pf-v5-c-nav__subnav .pf-v5-c-nav__link {
+    min-height: 42px;
+}
+
+.wp-account-page {
+    width: 100%;
+    max-width: 1220px;
+    margin-inline: auto;
+    padding: clamp(26px, 3.5vw, 52px) var(--wp-account-pad) 56px;
+}
+
+.wp-account .wp-account-intro {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 3px 0 25px;
+    background: transparent;
+}
+
+.wp-account-intro .pf-v5-c-content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.wp-account .wp-account-intro h1 {
+    margin: 0;
+    color: var(--wp-account-ink);
+    font-size: clamp(1.8rem, 3.05vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.wp-account .wp-account-intro p {
+    max-width: 66ch;
+    margin: 13px 0 0;
+    color: var(--wp-account-muted);
+    line-height: 1.5;
+}
+
+.wp-account-page--profile .wp-account-intro {
+    min-height: 191px;
+    padding: 28px var(--wp-account-panel-pad);
+    border: 1px solid color-mix(in oklab, var(--wp-account-accent) 18%, var(--wp-account-line));
+    border-radius: 16px;
+    background: linear-gradient(
+        105deg,
+        var(--wp-account-surface) 4%,
+        var(--wp-account-selected) 64%,
+        color-mix(in oklab, var(--wp-account-accent) 20%, var(--wp-account-surface))
+    );
+    overflow: hidden;
+}
+
+.wp-account-identity-art {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    width: 40%;
+    min-width: 240px;
+    place-items: center;
+    color: var(--wp-account-art-ink);
+    pointer-events: none;
+}
+
+.wp-account-identity-art::before {
+    position: absolute;
+    inset: 0;
+    background: repeating-radial-gradient(
+        ellipse at 72% 48%,
+        transparent 0 14px,
+        color-mix(in oklab, currentColor 21%, transparent) 15px 16px,
+        transparent 17px 24px
+    );
+    mask-image: linear-gradient(to right, transparent, black 56%);
+    content: "";
+}
+
+.wp-account-identity-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 158px;
+    height: 97px;
+    margin-inline-start: 12%;
+    padding: 13px;
+    transform: rotate(-8deg);
+    border: 1px solid color-mix(in oklab, currentColor 38%, var(--wp-account-surface));
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--wp-account-surface), var(--wp-account-selected));
+    box-shadow: 0 14px 30px color-mix(in oklab, currentColor 20%, transparent);
+}
+
+.wp-account-identity-card::before {
+    position: absolute;
+    z-index: -1;
+    inset: -10px -14px 10px 14px;
+    border: 1px solid color-mix(in oklab, currentColor 42%, transparent);
+    border-radius: inherit;
+    content: "";
+}
+
+.wp-account-identity-icon {
+    display: grid;
+    flex: none;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--wp-account-accent) 15%, var(--wp-account-surface));
+}
+
+.wp-account-identity-lines {
+    display: block;
+    width: 52px;
+    height: 18px;
+    border-block-start: 3px solid color-mix(in oklab, currentColor 52%, transparent);
+    border-block-end: 3px solid color-mix(in oklab, currentColor 33%, transparent);
+}
+
+.wp-account .wp-account-content {
+    margin-block-start: 12px;
+    padding: var(--wp-account-panel-pad);
+    border: 1px solid var(--wp-account-line);
+    border-radius: 16px;
+    background: var(--wp-account-surface);
+}
+
+.wp-account-page--profile .wp-account-content {
+    margin-block-start: 22px;
+}
+
+.wp-account-content > .pf-v5-c-page__main-section {
+    color: inherit;
+    background: transparent;
+}
+
+.wp-account-page--profile .wp-account-content > form {
+    gap: 24px;
+}
+
+.wp-account-page--profile form > .pf-v5-l-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.wp-account-page--profile .pf-v5-l-grid__item > .pf-v5-c-page__main-section {
+    padding: 0 0 15px;
+    background: transparent;
+    border-block-end: 1px solid var(--wp-account-line);
+}
+
+.wp-account-page--profile .pf-v5-l-grid__item > section:not(.pf-v5-c-page__main-section):first-child {
+    margin-block-start: 0 !important; /* The upstream scroll panel sets an inline top margin. */
+}
+
+.wp-account-page--profile .pf-v5-l-grid__item h2 {
+    margin-bottom: 20px;
+    font-size: 1.125rem;
+    font-weight: 690;
+    letter-spacing: -0.02em;
+}
+
+.wp-account-page--profile .pf-v5-l-grid__item h2:focus-visible {
+    border-radius: 3px;
+}
+
+.wp-account-page--profile .pf-v5-c-form .pf-v5-c-form {
+    display: grid;
+    align-items: start;
+    gap: 18px 22px;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.wp-account-page--profile .pf-v5-c-form__group-label {
+    padding: 0 0 5px;
+}
+
+.wp-account-page--profile .pf-v5-c-form__label {
+    color: var(--wp-account-ink);
+    font-size: 0.8125rem;
+    font-weight: 640;
+}
+
+.wp-account-page--profile .pf-v5-c-input-group {
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.wp-account-page--profile .pf-v5-c-input-group #update-email-btn {
+    white-space: normal;
+}
+
+.wp-account :is(.pf-v5-c-form-control, .pf-v5-c-select__toggle, .pf-v5-c-menu-toggle:not(.pf-m-plain)) {
+    --pf-v5-c-form-control--BackgroundColor: var(--wp-account-surface);
+    --pf-v5-c-form-control--Color: var(--wp-account-ink);
+    --pf-v5-c-form-control--inset--base: 12px;
+    --pf-v5-c-form-control--m-disabled--BackgroundColor: var(--wp-account-inset);
+    --pf-v5-c-form-control--m-disabled--Color: var(--wp-account-muted);
+    --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--wp-account-inset);
+    --pf-v5-c-form-control--before--BorderTopColor: var(--wp-account-field-line);
+    --pf-v5-c-form-control--before--BorderRightColor: var(--wp-account-field-line);
+    --pf-v5-c-form-control--before--BorderLeftColor: var(--wp-account-field-line);
+    --pf-v5-c-form-control--after--BorderBottomColor: var(--wp-account-field-line);
+    --pf-v5-c-menu-toggle--before--BorderTopColor: var(--wp-account-field-line);
+    --pf-v5-c-menu-toggle--before--BorderRightColor: var(--wp-account-field-line);
+    --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--wp-account-field-line);
+    min-height: 44px;
+    border-radius: 9px;
+    font-size: 0.875rem;
+    caret-color: var(--wp-account-link);
+}
+
+.wp-account :is(.pf-v5-c-form-control, .pf-v5-c-menu-toggle)::before,
+.wp-account :is(.pf-v5-c-form-control, .pf-v5-c-menu-toggle)::after {
+    border-radius: inherit;
+}
+
+.wp-account .wp-account-content .pf-v5-c-menu-toggle:not(.pf-m-plain) {
+    --pf-v5-c-menu-toggle--BackgroundColor: var(--wp-account-surface);
+    --pf-v5-c-menu-toggle--hover--BackgroundColor: var(--wp-account-inset);
+    --pf-v5-c-menu-toggle--focus--BackgroundColor: var(--wp-account-inset);
+    --pf-v5-c-menu-toggle--m-expanded--BackgroundColor: var(--wp-account-inset);
+}
+
+.wp-account .pf-v5-c-form-control.pf-m-disabled::before {
+    border-style: solid;
+    border-color: var(--wp-account-line);
+}
+
+.wp-account .pf-v5-c-form-control.pf-m-disabled {
+    --pf-v5-c-form-control--BackgroundColor: var(--wp-account-inset);
+    --pf-v5-c-form-control--Color: var(--wp-account-muted);
+}
+
+.wp-account .pf-v5-c-form-control > :is(input, select) {
+    min-height: 44px;
+}
+
+.wp-account-page--profile .pf-v5-c-form__actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding-block-start: 18px;
+    border-block-start: 1px solid var(--wp-account-line);
+}
+
+.wp-account :is(.pf-v5-c-data-list, .pf-v5-c-table),
+:root .pf-v5-c-modal-box,
+:root .pf-v5-c-menu {
+    border: 1px solid var(--wp-account-line);
+    border-radius: 12px;
+}
+
+.wp-account .pf-v5-c-table {
+    --pf-v5-c-table--BackgroundColor: var(--wp-account-surface);
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.wp-account .pf-v5-c-data-list {
+    --pf-v5-c-data-list__item--BackgroundColor: transparent;
+    --pf-v5-c-data-list__item--BorderBottomColor: var(--wp-account-line);
+}
+
+.wp-account .pf-v5-c-data-list__item:last-child {
+    --pf-v5-c-data-list__item--BorderBottomWidth: 0;
+}
+
+:root .pf-v5-c-button {
+    --pf-v5-c-button--BorderRadius: 9px;
+    --pf-v5-c-button--after--BorderRadius: 9px;
+    --pf-v5-c-button--m-primary--BackgroundColor: var(--wp-account-primary);
+    --pf-v5-c-button--m-primary--Color: var(--wp-account-primary-foreground);
+    --pf-v5-c-button--m-primary--hover--Color: var(--wp-account-primary-foreground);
+    --pf-v5-c-button--m-primary--focus--Color: var(--wp-account-primary-foreground);
+    --pf-v5-c-button--m-primary--active--Color: var(--wp-account-primary-foreground);
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--wp-account-primary-hover);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--wp-account-primary-hover);
+    --pf-v5-c-button--m-primary--active--BackgroundColor: var(--wp-account-primary-hover);
+    --pf-v5-c-button--m-secondary--Color: var(--wp-account-ink);
+    --pf-v5-c-button--m-secondary--after--BorderColor: var(--wp-account-field-line);
+    --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--wp-account-inset);
+    --pf-v5-c-button--m-secondary--hover--Color: var(--wp-account-ink);
+    --pf-v5-c-button--m-secondary--focus--Color: var(--wp-account-ink);
+    --pf-v5-c-button--m-secondary--active--Color: var(--wp-account-ink);
+}
+
+.wp-account-page--profile .pf-v5-c-form__actions .pf-v5-c-button {
+    min-height: 44px;
+    margin: 0;
+    padding-inline: 17px;
+    font-size: 0.875rem;
+    font-weight: 630;
+}
+
+@media (min-width: 680px) {
+    .wp-account-page--profile .wp-account-intro .pf-v5-c-content {
+        max-width: 67%;
+    }
+
+    .wp-account-page--profile .pf-v5-c-form .pf-v5-c-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wp-account-page--profile .pf-v5-c-form__group:not(:has(:is(#username, #email, #firstName, #lastName))) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 679px) {
+    .wp-account .wp-account-header {
+        min-height: 64px;
+        gap: 5px;
+    }
+
+    .wp-account-header-start {
+        gap: 7px;
+    }
+
+    .wp-account-header:has(.wp-account-referrer) .wp-account-header-actions {
+        display: contents;
+    }
+
+    .wp-account-header-actions .wp-account-referrer {
+        order: 1;
+        width: 100%;
+        min-height: 44px;
+        text-align: start;
+    }
+
+    .wp-account .wp-account-header .wp-account-user {
+        padding: 4px 5px;
+    }
+
+    .wp-account-user-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+    }
+
+    .wp-account-user-chevron,
+    .wp-account-brand-lockup + .wp-account-brand-title {
+        display: none;
+    }
+
+    .wp-account-page--profile .wp-account-intro {
+        min-height: 132px;
+        padding-block: 22px;
+    }
+
+    .wp-account-page--profile .wp-account-content {
+        margin-block-start: 16px;
+    }
+
+    .wp-account-page--profile .wp-account-content > form {
+        gap: 16px;
+    }
+
+    .wp-account-page--profile .pf-v5-c-form .pf-v5-c-form {
+        row-gap: 14px;
+    }
+
+    .wp-account-identity-art {
+        width: 44%;
+        min-width: unset;
+        opacity: 0.38;
+        mask-image: linear-gradient(to right, transparent, black 82%);
+    }
+
+    .wp-account-identity-card {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wp-account :is(.wp-account-user, .wp-account-nav-toggle, .pf-v5-c-nav__link, .pf-v5-c-button) {
+        transition:
+            background-color 150ms ease-out,
+            color 150ms ease-out;
+    }
+
+    .wp-account-identity-card {
+        animation: wp-account-identity-enter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    @keyframes wp-account-identity-enter {
+        from {
+            transform: translateY(8px) rotate(-4deg);
+        }
+        to {
+            transform: translateY(0) rotate(-8deg);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wp-account .wp-account-sidebar {
+        transition: none;
+    }
+}

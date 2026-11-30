@@ -1,0 +1,274 @@
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Jetons de design.
+ * Les couleurs de marque (--brand-*) sont injectées à l'exécution par
+ * `BrandProvider` à partir de `src/themes`. Les valeurs ci-dessous
+ * ne servent que de secours.
+ */
+:root {
+    --brand-primary-light: #18181b;
+    --brand-primary-foreground-light: #ffffff;
+    --brand-secondary-light: #6366f1;
+    --brand-secondary-foreground-light: #ffffff;
+    --brand-primary-dark: #fafafa;
+    --brand-primary-foreground-dark: #18181b;
+    --brand-secondary-dark: #818cf8;
+    --brand-secondary-foreground-dark: #0b0b0f;
+
+    --wp-background: #fafafa;
+    --wp-surface: #ffffff;
+    --wp-surface-muted: #f4f4f5;
+    --wp-surface-hover: #f4f4f5;
+    --wp-border: #e4e4e7;
+    --wp-border-strong: #d4d4d8;
+    --wp-input: #ffffff;
+    --wp-foreground: #09090b;
+    --wp-foreground-muted: #52525b;
+    --wp-foreground-subtle: #71717a;
+    --wp-primary: var(--brand-primary-light);
+    --wp-primary-foreground: var(--brand-primary-foreground-light);
+    --wp-secondary: var(--brand-secondary-light);
+    --wp-secondary-foreground: var(--brand-secondary-foreground-light);
+    --wp-ring: color-mix(in oklab, var(--wp-secondary) 55%, transparent);
+
+    --wp-danger: #dc2626;
+    --wp-danger-surface: #fef2f2;
+    --wp-danger-border: #fecaca;
+    --wp-warning: #b45309;
+    --wp-warning-surface: #fffbeb;
+    --wp-warning-border: #fde68a;
+    --wp-success: #15803d;
+    --wp-success-surface: #f0fdf4;
+    --wp-success-border: #bbf7d0;
+    --wp-info: #1d4ed8;
+    --wp-info-surface: #eff6ff;
+    --wp-info-border: #bfdbfe;
+
+    --wp-shadow-card: 0 1px 2px rgb(9 9 11 / 0.04), 0 8px 24px -12px rgb(9 9 11 / 0.12);
+    --wp-grid-line: rgb(9 9 11 / 0.045);
+
+    color-scheme: light;
+}
+
+.dark {
+    --wp-background: #09090b;
+    --wp-surface: #111113;
+    --wp-surface-muted: #18181b;
+    --wp-surface-hover: #1f1f23;
+    --wp-border: #27272a;
+    --wp-border-strong: #3f3f46;
+    --wp-input: #0c0c0e;
+    --wp-foreground: #fafafa;
+    --wp-foreground-muted: #a1a1aa;
+    --wp-foreground-subtle: #8b8b94;
+    --wp-primary: var(--brand-primary-dark);
+    --wp-primary-foreground: var(--brand-primary-foreground-dark);
+    --wp-secondary: var(--brand-secondary-dark);
+    --wp-secondary-foreground: var(--brand-secondary-foreground-dark);
+
+    --wp-danger: #f87171;
+    --wp-danger-surface: color-mix(in oklab, #dc2626 12%, transparent);
+    --wp-danger-border: color-mix(in oklab, #dc2626 35%, transparent);
+    --wp-warning: #fbbf24;
+    --wp-warning-surface: color-mix(in oklab, #d97706 12%, transparent);
+    --wp-warning-border: color-mix(in oklab, #d97706 35%, transparent);
+    --wp-success: #4ade80;
+    --wp-success-surface: color-mix(in oklab, #16a34a 12%, transparent);
+    --wp-success-border: color-mix(in oklab, #16a34a 35%, transparent);
+    --wp-info: #60a5fa;
+    --wp-info-surface: color-mix(in oklab, #2563eb 14%, transparent);
+    --wp-info-border: color-mix(in oklab, #2563eb 38%, transparent);
+
+    --wp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+    --wp-grid-line: rgb(255 255 255 / 0.04);
+
+    color-scheme: dark;
+}
+
+@theme inline {
+    --font-sans: var(
+        --wp-font-sans,
+        "Inter Variable",
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif
+    );
+
+    --color-background: var(--wp-background);
+    --color-surface: var(--wp-surface);
+    --color-surface-muted: var(--wp-surface-muted);
+    --color-surface-hover: var(--wp-surface-hover);
+    --color-border: var(--wp-border);
+    --color-border-strong: var(--wp-border-strong);
+    --color-input: var(--wp-input);
+    --color-foreground: var(--wp-foreground);
+    --color-foreground-muted: var(--wp-foreground-muted);
+    --color-foreground-subtle: var(--wp-foreground-subtle);
+    --color-primary: var(--wp-primary);
+    --color-primary-foreground: var(--wp-primary-foreground);
+    --color-secondary: var(--wp-secondary);
+    --color-secondary-foreground: var(--wp-secondary-foreground);
+    --color-ring: var(--wp-ring);
+
+    --color-danger: var(--wp-danger);
+    --color-danger-surface: var(--wp-danger-surface);
+    --color-danger-border: var(--wp-danger-border);
+    --color-warning: var(--wp-warning);
+    --color-warning-surface: var(--wp-warning-surface);
+    --color-warning-border: var(--wp-warning-border);
+    --color-success: var(--wp-success);
+    --color-success-surface: var(--wp-success-surface);
+    --color-success-border: var(--wp-success-border);
+    --color-info: var(--wp-info);
+    --color-info-surface: var(--wp-info-surface);
+    --color-info-border: var(--wp-info-border);
+
+    --shadow-card: var(--wp-shadow-card);
+
+    --radius-control: var(--wp-radius, 10px);
+    --radius-card: calc(var(--wp-radius, 10px) + 6px);
+
+    --animate-fade-in: wp-fade-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-spin-slow: spin 900ms linear infinite;
+}
+
+@keyframes wp-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+        font-feature-settings: "cv11", "ss01";
+        min-height: 100dvh;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--wp-secondary) 28%, transparent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--wp-secondary);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* Arrière-plans de marque */
+    .wp-bg-grid {
+        background-image:
+            linear-gradient(var(--wp-grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--wp-grid-line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    }
+
+    .wp-bg-glow {
+        background:
+            radial-gradient(
+                60rem 32rem at 50% -12rem,
+                color-mix(in oklab, var(--wp-secondary) 16%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                40rem 24rem at 100% 100%,
+                color-mix(in oklab, var(--wp-primary) 8%, transparent),
+                transparent 70%
+            );
+    }
+
+    /* Contenu HTML assaini fourni par Keycloak (messages, instructions) */
+    .wp-prose {
+        @apply text-sm leading-6 text-foreground-muted;
+    }
+    .wp-prose a {
+        @apply font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground;
+    }
+    .wp-prose strong,
+    .wp-prose b {
+        @apply font-semibold text-foreground;
+    }
+    .wp-prose p + p {
+        @apply mt-3;
+    }
+
+    /*
+     * Rendu de secours : pages Keycloak non personnalisées individuellement.
+     * Les classes Keycloak (kcInputClass, etc.) sont traduites en classes
+     * utilitaires dans `src/keycloak-theme/login/fallbackClasses.ts`.
+     * Ces règles couvrent le balisage non classé de ces pages.
+     */
+    .wp-fallback .instruction,
+    .wp-fallback p {
+        @apply text-sm leading-6 text-foreground-muted;
+    }
+    .wp-fallback a {
+        @apply font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground;
+    }
+    .wp-fallback form + form,
+    .wp-fallback .form-actions {
+        @apply mt-4 flex flex-col gap-2 sm:flex-row-reverse;
+    }
+    .wp-fallback ul,
+    .wp-fallback ol {
+        @apply ms-5 list-disc space-y-1 text-sm text-foreground-muted;
+    }
+    .wp-fallback hr {
+        @apply my-6 border-border;
+    }
+    .wp-fallback h2 {
+        @apply mb-3 text-sm font-medium text-foreground;
+    }
+    .wp-fallback .checkbox label {
+        @apply inline-flex items-center gap-2 text-sm text-foreground-muted;
+    }
+    .wp-fallback input[type="checkbox"],
+    .wp-fallback input[type="radio"] {
+        @apply size-4 accent-[var(--wp-primary)];
+    }
+
+    /* Icônes CSS utilisées par le rendu de secours (pas de police d'icônes externe) */
+    .wp-icon-eye,
+    .wp-icon-eye-off {
+        @apply inline-block size-4 bg-current;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+    }
+    .wp-icon-eye {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+    }
+    .wp-icon-eye-off {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.16 3.19M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6'/%3E%3Cpath d='M14.12 14.12a3 3 0 1 1-4.24-4.24'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");
+    }
+}

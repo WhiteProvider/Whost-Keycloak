@@ -1,0 +1,80 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# WHITEPROVIDER IDENTITY — Exemple de Compose pour Coolify
+# Renseigner les variables dans Coolify. Voir docs/coolify.md et docs/rollback.md.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+    keycloak:
+        image: ${KEYCLOAK_IMAGE:?Renseigner KEYCLOAK_IMAGE}
+        # `start` (et non `start --optimized`) : si une option de build diffère de
+        # celles de l'image (ex. KC_DB=mariadb), Keycloak se reconstruit au démarrage
+        # au lieu d'échouer.
+        command: ["start"]
+        restart: unless-stopped
+        environment:
+            # Domaine géré par Coolify (Traefik → conteneur:8080).
+            - SERVICE_URL_KEYCLOAK_8080
+            - TZ=${TIMEZONE:-UTC}
+
+            # Compte d'administration initial (utilisé uniquement si aucun admin n'existe).
+            - KC_BOOTSTRAP_ADMIN_USERNAME=${SERVICE_USER_ADMIN}
+            - KC_BOOTSTRAP_ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}
+
+            # Base externe. Pour PostgreSQL, configurer TLS et monter le CA dans Coolify.
+            - KC_DB=${KC_DB:-postgres}
+            - KC_DB_URL=${KC_DB_URL:?Renseigner KC_DB_URL}
+            - KC_DB_USERNAME=${KC_DB_USERNAME:?Renseigner KC_DB_USERNAME}
+            - KC_DB_PASSWORD=${KC_DB_PASSWORD:?Renseigner KC_DB_PASSWORD}
+
+            # HTTPS terminé sur le proxy inverse : HTTP interne,
+            # nom d'hôte public et en-têtes X-Forwarded-* de confiance.
+            - KC_HOSTNAME=${SERVICE_URL_KEYCLOAK}
+            - KC_HTTP_ENABLED=${KC_HTTP_ENABLED:-true}
+            - KC_PROXY_HEADERS=${KC_PROXY_HEADERS:-xforwarded}
+
+            # Sondes /health/* sur le port de management 9000 (non publié).
+            - KC_HEALTH_ENABLED=${KC_HEALTH_ENABLED:-true}
+
+            # Alertes de sécurité par e-mail (écouteur « email », docs/keycloak.md) : pas
+            # d'e-mail à chaque échec de connexion, qui pourrait servir à inonder une boîte.
+            - KC_SPI_EVENTS_LISTENER__EMAIL__EXCLUDE_EVENTS=LOGIN_ERROR
+
+            # Cloudflare Turnstile (docs/keycloak.md). Sans effet tant que les flux
+            # « + Turnstile » ne sont pas liés à un realm. La clé secrète reste une
+            # variable Coolify : jamais en clair ici ni dans l'image.
+            - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
+            - TURNSTILE_SECRET=${TURNSTILE_SECRET:-}
+            - TURNSTILE_HOSTNAMES=${TURNSTILE_HOSTNAMES:-}
+
+            # Paramètres facultatifs visibles dans le navigateur.
+            - WP_UMAMI_SCRIPT_URL=${WP_UMAMI_SCRIPT_URL:-}
+            - WP_UMAMI_WEBSITE_ID=${WP_UMAMI_WEBSITE_ID:-}
+        volumes:
+            # Conserver le nom de volume configuré si le service existe déjà.
+            - keycloak-data:/opt/keycloak/data
+        networks:
+            - coolify
+        # Aucun `ports:` : 8080 est exposé par Traefik via SERVICE_URL_KEYCLOAK_8080,
+        # 9000 (management, santé) reste interne au conteneur.
+        healthcheck:
+            # Ni curl ni wget dans l'image officielle : requête HTTP via /dev/tcp et
+            # builtins bash uniquement. `$$` : échappement de l'interpolation Compose.
+            test:
+                [
+                    "CMD",
+                    "bash",
+                    "-c",
+                    "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ \"$$status\" == *' 200 '* ]]"
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 5
+            # Premier démarrage d'une nouvelle version : migrations du schéma possibles.
+            start_period: 180s
+
+volumes:
+    keycloak-data:
+
+networks:
+    coolify:
+        external: true

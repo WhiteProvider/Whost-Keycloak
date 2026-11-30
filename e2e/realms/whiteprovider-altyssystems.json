@@ -1,0 +1,89 @@
+{
+    "realm": "whiteprovider-altyssystems",
+    "displayName": "WhiteProvider",
+    "enabled": true,
+    "loginTheme": "wp-whiteprovider",
+    "accountTheme": "wp-whiteprovider",
+    "emailTheme": "wp-whiteprovider",
+    "smtpServer": {
+        "host": "127.0.0.1",
+        "port": "2525",
+        "from": "no-reply@whiteprovider.test",
+        "fromDisplayName": "WhiteProvider"
+    },
+    "internationalizationEnabled": true,
+    "supportedLocales": ["fr", "en"],
+    "defaultLocale": "fr",
+    "resetPasswordAllowed": true,
+    "rememberMe": true,
+    "ssoSessionIdleTimeoutRememberMe": 2592000,
+    "ssoSessionMaxLifespanRememberMe": 2592000,
+    "webAuthnPolicyPasswordlessPasskeysEnabled": true,
+    "loginWithEmailAllowed": true,
+    "registrationAllowed": false,
+    "passwordPolicy": "length(12) and maxLength(128) and notContainsUsername and notEmail and passwordHistory(3)",
+    "eventsListeners": ["jboss-logging", "email"],
+    "users": [
+        {
+            "username": "remi",
+            "email": "remi@whiteprovider.test",
+            "firstName": "Rémi",
+            "lastName": "Lefèvre",
+            "enabled": true,
+            "emailVerified": true,
+            "credentials": [{ "type": "password", "value": "e2e-Collab-R-Password!", "temporary": false }],
+            "realmRoles": ["default-roles-whiteprovider-altyssystems"]
+        },
+        {
+            "username": "alice",
+            "email": "alice@whiteprovider.test",
+            "firstName": "Alice",
+            "lastName": "Martin",
+            "enabled": true,
+            "emailVerified": true,
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "e2e-Collab-A-Password!",
+                    "temporary": false
+                }
+            ],
+            "realmRoles": ["default-roles-whiteprovider-altyssystems"]
+        },
+        {
+            "username": "service-account-e2e-admin-api",
+            "enabled": true,
+            "serviceAccountClientId": "e2e-admin-api",
+            "clientRoles": {
+                "realm-management": ["view-users", "query-users"]
+            }
+        }
+    ],
+    "clients": [
+        {
+            "clientId": "e2e-nexora-broker",
+            "name": "NEXORA (fédération)",
+            "enabled": true,
+            "protocol": "openid-connect",
+            "publicClient": false,
+            "secret": "e2e-local-nexora-broker-secret",
+            "standardFlowEnabled": true,
+            "directAccessGrantsEnabled": false,
+            "redirectUris": ["http://localhost:8089/realms/nexora/broker/whiteprovider/endpoint"],
+            "webOrigins": ["+"]
+        },
+        {
+            "clientId": "e2e-admin-api",
+            "name": "API d'administration (compte de service)",
+            "enabled": true,
+            "protocol": "openid-connect",
+            "publicClient": false,
+            "secret": "e2e-local-admin-api-secret",
+            "serviceAccountsEnabled": true,
+            "optionalClientScopes": ["kc-admin-api"],
+            "standardFlowEnabled": false,
+            "implicitFlowEnabled": false,
+            "directAccessGrantsEnabled": false
+        }
+    ]
+}

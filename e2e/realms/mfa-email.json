@@ -1,0 +1,228 @@
+{
+    "realm": "mfa-email-e2e",
+    "displayName": "WhiteProvider & Altys Systems",
+    "enabled": true,
+    "loginTheme": "wp-whiteprovider",
+    "accountTheme": "wp-whiteprovider",
+    "emailTheme": "wp-whiteprovider",
+    "smtpServer": {
+        "host": "127.0.0.1",
+        "port": "2525",
+        "from": "no-reply@whiteprovider.test",
+        "fromDisplayName": "WhiteProvider & Altys Systems"
+    },
+    "internationalizationEnabled": true,
+    "supportedLocales": ["fr", "en"],
+    "defaultLocale": "fr",
+    "loginWithEmailAllowed": true,
+    "registrationAllowed": false,
+    "rememberMe": true,
+    "ssoSessionIdleTimeoutRememberMe": 2592000,
+    "ssoSessionMaxLifespanRememberMe": 2592000,
+    "webAuthnPolicyPasswordlessPasskeysEnabled": true,
+    "browserFlow": "wp-browser-2fa",
+    "authenticatorConfig": [
+        {
+            "alias": "wp-skip-2fa-after-passkey",
+            "config": { "credentials": "webauthn-passwordless", "included": "false" }
+        },
+        {
+            "alias": "wp-skip-email-code-after-passkey",
+            "config": { "credentials": "webauthn-passwordless", "included": "false" }
+        },
+        {
+            "alias": "wp-email-code-e2e",
+            "config": { "resendCooldown": "3" }
+        }
+    ],
+    "authenticationFlows": [
+        {
+            "alias": "wp-browser-2fa",
+            "description": "Connexion : cookie SSO, ou identifiant / mot de passe (ou passkey) puis second facteur",
+            "providerId": "basic-flow",
+            "topLevel": true,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "auth-cookie",
+                    "authenticatorFlow": false,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                },
+                {
+                    "flowAlias": "wp-browser-2fa forms",
+                    "authenticatorFlow": true,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 20,
+                    "userSetupAllowed": false
+                }
+            ]
+        },
+        {
+            "alias": "wp-browser-2fa forms",
+            "description": "Identifiant / mot de passe ou passkey, puis second facteur",
+            "providerId": "basic-flow",
+            "topLevel": false,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "auth-username-password-form",
+                    "authenticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                },
+                {
+                    "flowAlias": "wp-browser-2fa conditional",
+                    "authenticatorFlow": true,
+                    "requirement": "CONDITIONAL",
+                    "priority": 20,
+                    "userSetupAllowed": false
+                },
+                {
+                    "flowAlias": "wp-browser-2fa email code",
+                    "authenticatorFlow": true,
+                    "requirement": "CONDITIONAL",
+                    "priority": 30,
+                    "userSetupAllowed": false
+                }
+            ]
+        },
+        {
+            "alias": "wp-browser-2fa conditional",
+            "description": "Second facteur choisi par l'utilisateur : application OTP ou clé de sécurité. Ignoré après une passkey.",
+            "providerId": "basic-flow",
+            "topLevel": false,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "conditional-user-configured",
+                    "authenticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "conditional-credential",
+                    "authenticatorConfig": "wp-skip-2fa-after-passkey",
+                    "authenticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 20,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "auth-otp-form",
+                    "authenticatorFlow": false,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 30,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "webauthn-authenticator",
+                    "authenticatorFlow": false,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 40,
+                    "userSetupAllowed": false
+                }
+            ]
+        },
+        {
+            "alias": "wp-browser-2fa email code",
+            "description": "Second facteur par défaut : code par e-mail, pour les comptes sans application OTP ni clé de sécurité. Ignoré après une passkey.",
+            "providerId": "basic-flow",
+            "topLevel": false,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "conditional-user-configured",
+                    "authenticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "conditional-credential",
+                    "authenticatorConfig": "wp-skip-email-code-after-passkey",
+                    "authenticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 20,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "wp-email-code",
+                    "authenticatorConfig": "wp-email-code-e2e",
+                    "authenticatorFlow": false,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 30,
+                    "userSetupAllowed": false
+                }
+            ]
+        }
+    ],
+    "users": [
+        {
+            "username": "gina",
+            "email": "gina@whiteprovider.test",
+            "firstName": "Gina",
+            "lastName": "Moreau",
+            "enabled": true,
+            "emailVerified": true,
+            "credentials": [{ "type": "password", "value": "e2e-Gina-Password!", "temporary": false }],
+            "realmRoles": ["default-roles-mfa-email-e2e"]
+        },
+        {
+            "username": "hugo",
+            "email": "hugo@whiteprovider.test",
+            "firstName": "Hugo",
+            "lastName": "Bernard",
+            "enabled": true,
+            "emailVerified": true,
+            "credentials": [
+                { "type": "password", "value": "e2e-Hugo-Password!", "temporary": false },
+                {
+                    "type": "otp",
+                    "userLabel": "Téléphone e2e",
+                    "secretData": "{\"value\":\"e2e-hugo-totp-secret-local\"}",
+                    "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+                }
+            ],
+            "realmRoles": ["default-roles-mfa-email-e2e"]
+        },
+        {
+            "username": "ines",
+            "firstName": "Inès",
+            "lastName": "Garnier",
+            "enabled": true,
+            "credentials": [{ "type": "password", "value": "e2e-Ines-Password!", "temporary": false }],
+            "realmRoles": ["default-roles-mfa-email-e2e"]
+        },
+        {
+            "username": "paul",
+            "email": "paul@whiteprovider.test",
+            "firstName": "Paul",
+            "lastName": "Roux",
+            "enabled": true,
+            "emailVerified": true,
+            "requiredActions": ["webauthn-register-passwordless"],
+            "credentials": [{ "type": "password", "value": "e2e-Paul-Password!", "temporary": false }],
+            "realmRoles": ["default-roles-mfa-email-e2e"]
+        }
+    ],
+    "clients": [
+        {
+            "clientId": "nexora-erp",
+            "name": "Application de test",
+            "enabled": true,
+            "protocol": "openid-connect",
+            "publicClient": true,
+            "standardFlowEnabled": true,
+            "directAccessGrantsEnabled": false,
+            "redirectUris": ["http://localhost:8090/*"],
+            "webOrigins": ["+"],
+            "attributes": {
+                "pkce.code.challenge.method": "S256"
+            }
+        }
+    ]
+}

@@ -1,0 +1,121 @@
+{
+    "realm": "turnstile-e2e",
+    "displayName": "WhiteProvider",
+    "enabled": true,
+    "loginTheme": "wp-whiteprovider",
+    "accountTheme": "wp-whiteprovider",
+    "emailTheme": "wp-whiteprovider",
+    "internationalizationEnabled": true,
+    "supportedLocales": ["fr", "en"],
+    "defaultLocale": "fr",
+    "registrationAllowed": true,
+    "browserFlow": "wp-browser-turnstile",
+    "registrationFlow": "wp-registration-turnstile",
+    "authenticationFlows": [
+        {
+            "alias": "wp-browser-turnstile",
+            "description": "Connexion : cookie SSO, puis identifiant / mot de passe avec Turnstile",
+            "providerId": "basic-flow",
+            "topLevel": true,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "auth-cookie",
+                    "authenticatorFlow": false,
+                    "autheticatorFlow": false,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                },
+                {
+                    "flowAlias": "wp-browser-turnstile forms",
+                    "authenticatorFlow": true,
+                    "autheticatorFlow": true,
+                    "requirement": "ALTERNATIVE",
+                    "priority": 20,
+                    "userSetupAllowed": false
+                }
+            ]
+        },
+        {
+            "alias": "wp-browser-turnstile forms",
+            "description": "Formulaire de connexion avec Turnstile",
+            "providerId": "basic-flow",
+            "topLevel": false,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "wp-turnstile-username-password-form",
+                    "authenticatorFlow": false,
+                    "autheticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                }
+            ]
+        },
+        {
+            "alias": "wp-registration-turnstile",
+            "description": "Inscription avec Turnstile",
+            "providerId": "basic-flow",
+            "topLevel": true,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "registration-page-form",
+                    "flowAlias": "wp-registration-turnstile form",
+                    "authenticatorFlow": true,
+                    "autheticatorFlow": true,
+                    "requirement": "REQUIRED",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                }
+            ]
+        },
+        {
+            "alias": "wp-registration-turnstile form",
+            "description": "Formulaire d'inscription avec Turnstile",
+            "providerId": "form-flow",
+            "topLevel": false,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "registration-user-creation",
+                    "authenticatorFlow": false,
+                    "autheticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 20,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "registration-password-action",
+                    "authenticatorFlow": false,
+                    "autheticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 50,
+                    "userSetupAllowed": false
+                },
+                {
+                    "authenticator": "wp-turnstile-registration",
+                    "authenticatorFlow": false,
+                    "autheticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 60,
+                    "userSetupAllowed": false
+                }
+            ]
+        }
+    ],
+    "users": [
+        {
+            "username": "carol",
+            "email": "carol@whiteprovider.test",
+            "firstName": "Carol",
+            "lastName": "Petit",
+            "enabled": true,
+            "emailVerified": true,
+            "credentials": [{ "type": "password", "value": "e2e-Carol-Password!", "temporary": false }],
+            "realmRoles": ["default-roles-turnstile-e2e"]
+        }
+    ]
+}

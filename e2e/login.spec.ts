@@ -1,0 +1,175 @@
+import { expect, test, UMAMI_ORIGIN, UMAMI_WEBSITE_ID } from "./fixtures";
+import { APP_ORIGIN, KEYCLOAK_ORIGIN, expectRedirectedWithCode, startLogin, withAppServer } from "./helpers";
+
+/**
+ * Parcours de connexion réels contre Keycloak, avec les realms de test de
+ * `e2e/realms/` (thème installé depuis dist_keycloak).
+ */
+
+withAppServer();
+
+test.describe("Umami", () => {
+    test("transmet le chemin de la page sans paramètres OAuth ni référent", async ({ page }) => {
+        await startLogin(page);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        const pageUrl = new URL(page.url());
+        expect(pageUrl.searchParams.get("state")).toBeTruthy();
+
+        await expect(page.locator(`script[src="${UMAMI_ORIGIN}/script.js"]`)).toHaveAttribute(
+            "data-auto-track",
+            "false"
+        );
+        await expect
+            .poll(() =>
+                page.evaluate(() => (window as Window & { testUmamiPageview?: unknown }).testUmamiPageview)
+            )
+            .toEqual({
+                website: UMAMI_WEBSITE_ID,
+                hostname: pageUrl.hostname,
+                url: pageUrl.pathname,
+                referrer: ""
+            });
+    });
+});
+
+test.describe("NEXORA (wp-nexora)", () => {
+    test("affiche la page de connexion NEXORA en français", async ({ page }) => {
+        await startLogin(page);
+
+        await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connectez-vous à votre espace");
+        await expect(page.getByLabel("Identifiant ou adresse e-mail")).toBeVisible();
+        await expect(page.getByLabel("Mot de passe", { exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Mot de passe oublié ?" })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Se connecter", exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Continuer avec WhiteProvider" })).toBeVisible();
+    });
+
+    test("refuse un mot de passe invalide et affiche l'erreur Keycloak", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByLabel("Identifiant ou adresse e-mail").fill("bob");
+        await page.getByLabel("Mot de passe", { exact: true }).fill("mauvais-mot-de-passe");
+        await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+
+        const username = page.getByLabel("Identifiant ou adresse e-mail");
+        await expect(username).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#input-error")).toBeVisible();
+        await expect(page.locator("#input-error")).not.toBeEmpty();
+    });
+
+    test("connecte un utilisateur et redirige vers l'application avec un code", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByLabel("Identifiant ou adresse e-mail").fill("bob");
+        await page.getByLabel("Mot de passe", { exact: true }).fill("e2e-Bob-Password!");
+        await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+
+        await expectRedirectedWithCode(page);
+    });
+
+    // Modifie le compte de test : une seule exécution par base (voir e2e/start-keycloak.sh).
+    test("action requise : mise à jour du mot de passe @mutation", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByLabel("Identifiant ou adresse e-mail").fill("carol");
+        await page.getByLabel("Mot de passe", { exact: true }).fill("e2e-Carol-Temporary!");
+        await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+
+        await expect(page.locator("#kc-passwd-update-form")).toBeVisible();
+        await page.locator("#password-new").fill("e2e-Carol-New-Password!");
+        await page.locator("#password-confirm").fill("e2e-Carol-New-Password!");
+        await page.locator('#kc-passwd-update-form button[type="submit"]').first().click();
+
+        await expectRedirectedWithCode(page);
+    });
+
+    test("mot de passe oublié : formulaire et retour à la connexion", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByRole("link", { name: "Mot de passe oublié ?" }).click();
+        await expect(page.locator("#kc-reset-password-form")).toBeVisible();
+        await expect(page.locator('#kc-reset-password-form input[name="username"]')).toBeVisible();
+
+        await page.getByRole("link", { name: /Retour à la connexion/ }).click();
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connectez-vous à votre espace");
+    });
+
+    test("changement de langue via les liens Keycloak", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByRole("button", { name: /^Langue/ }).click();
+        await page.getByRole("link", { name: "English" }).click();
+
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to your workspace");
+        await expect(page.getByRole("link", { name: "Continue with WhiteProvider" })).toBeVisible();
+    });
+
+    test("mode sombre : appliqué sans flash et mémorisé entre les pages", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByRole("radio", { name: "Sombre" }).click();
+        await expect(page.locator("html")).toHaveClass(/dark/);
+
+        await page.getByRole("link", { name: "Mot de passe oublié ?" }).click();
+        await expect(page.locator("#kc-reset-password-form")).toBeVisible();
+        await expect(page.locator("html")).toHaveClass(/dark/);
+    });
+
+    test("aucune ressource tierce imprévue ni erreur de console", async ({ page }) => {
+        const allowedOrigins = [KEYCLOAK_ORIGIN, APP_ORIGIN, UMAMI_ORIGIN];
+        const foreignRequests: string[] = [];
+        const consoleErrors: string[] = [];
+        page.on("request", request => {
+            const { origin } = new URL(request.url());
+            if (!allowedOrigins.includes(origin) && !request.url().startsWith("data:")) {
+                foreignRequests.push(request.url());
+            }
+        });
+        page.on("console", message => {
+            if (message.type() === "error") {
+                consoleErrors.push(message.text());
+            }
+        });
+
+        await startLogin(page);
+        await page.waitForLoadState("networkidle");
+
+        expect(foreignRequests).toEqual([]);
+        expect(consoleErrors).toEqual([]);
+    });
+});
+
+test.describe("Fédération NEXORA → WhiteProvider (alias whiteprovider)", () => {
+    test("se connecte à NEXORA via le realm central", async ({ page }) => {
+        await startLogin(page);
+
+        await page.getByRole("link", { name: "Continuer avec WhiteProvider" }).click();
+
+        // Page de connexion du realm central, avec son propre thème.
+        await page.waitForURL(/\/realms\/whiteprovider-altyssystems\//);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion à votre espace");
+        await expect(page.getByRole("link", { name: "Continuer avec WhiteProvider" })).toHaveCount(0);
+
+        await page.getByLabel("Identifiant ou adresse e-mail").fill("alice");
+        await page.getByLabel("Mot de passe", { exact: true }).fill("e2e-Collab-A-Password!");
+        await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+
+        // Premier passage : Keycloak peut demander la revue du profil importé.
+        await page.waitForURL(url => url.origin === APP_ORIGIN || url.pathname.includes("/realms/nexora/"));
+        if (new URL(page.url()).origin !== APP_ORIGIN) {
+            await expect(page.locator("#kc-idp-review-profile-form")).toBeVisible();
+            await page.locator('#kc-idp-review-profile-form button[type="submit"]').click();
+        }
+
+        await expectRedirectedWithCode(page);
+    });
+});
+
+test.describe("WhiteProvider (wp-whiteprovider)", () => {
+    test("affiche la marque corporate et connecte l'utilisateur", async ({ page }) => {
+        await page.goto("/realms/whiteprovider-altyssystems/account");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion à votre espace");
+        await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    });
+});

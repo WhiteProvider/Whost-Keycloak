@@ -1,0 +1,15 @@
+node_modules
+dist
+dist_keycloak
+storybook-static
+package-lock.json
+.tools
+test-results
+playwright-report
+docs/screenshots
+src/keycloak-theme/kc.gen.tsx
+# Fichiers recopiés par `keycloakify sync-extensions`
+src/keycloak-theme/account/**
+!src/keycloak-theme/account/KcPage.tsx
+src/keycloak-theme/shared/**
+src/keycloak-theme/email/**
