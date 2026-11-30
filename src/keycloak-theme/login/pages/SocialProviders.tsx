@@ -12,8 +12,7 @@ type Provider = {
  * Boutons des fournisseurs d'identité fournis par Keycloak (`social.providers`).
  *
  * - Les URL sont celles générées par le serveur : aucun flux OAuth côté client.
- * - Le fournisseur mis en avant par la marque (ex. alias `whiteprovider` pour
- *   NEXORA) est affiché en premier avec son libellé dédié, uniquement s'il est
+ * - Le fournisseur mis en avant par la marque (ex. alias `whiteprovider`) est affiché en premier avec son libellé dédié, uniquement s'il est
  *   réellement configuré et activé dans le realm.
  */
 export function SocialProviders(props: {

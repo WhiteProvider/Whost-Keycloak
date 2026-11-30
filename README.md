@@ -1,30 +1,18 @@
 # Whost-Keycloak
 
-Whost-Keycloak regroupe trois thèmes de **connexion, d’espace compte et d’e-mails** dans un seul JAR
-Keycloak. L’image Docker ajoute deux extensions facultatives pour le code de vérification par e-mail
-et la protection anti-robots avec Cloudflare Turnstile. Le projet cible **Keycloak 26.8.2**.
+**Whost-Theme** personnalise la connexion, l’espace compte et les e-mails de Keycloak 26.8.2
+avec l’identité WhiteProvider et Altys Systems. Le thème propose le français et l’anglais,
+avec les modes clair, sombre et système. Les e-mails reprennent la mise en page transactionnelle
+de Brasserie Hoa avec les logos WhiteProvider et Altys Systems.
 
-| Thème              | Identité                                             |
-| ------------------ | ---------------------------------------------------- |
-| `wp-nexora`        | NEXORA ERP                                           |
-| `wp-whiteprovider` | WhiteProvider et Altys Systems                       |
-| `wp-generic`       | Thème neutre qui reprend le nom d’affichage du realm |
-
-Les interfaces sont disponibles en français et en anglais, avec les modes clair, sombre et système.
-Keycloak gère les sessions, les mots de passe, la fédération d’identité et les clés d’accès.
+L’image Docker intègre aussi deux extensions facultatives pour le code de connexion par e-mail
+et la protection anti-robots avec Cloudflare Turnstile.
 
 ## Aperçu
 
-| Connexion NEXORA                                       | Connexion WhiteProvider                                              |
-| ------------------------------------------------------ | -------------------------------------------------------------------- |
-| ![Connexion NEXORA](docs/screenshots/nexora-clair.png) | ![Connexion WhiteProvider](docs/screenshots/whiteprovider-clair.png) |
-
-| Espace compte NEXORA                                                      | E-mail de réinitialisation NEXORA                                                 |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| ![Profil dans l’espace compte](docs/screenshots/nexora-espace-compte.png) | ![E-mail de réinitialisation](docs/screenshots/nexora-email-reinitialisation.png) |
-
-Voir aussi les aperçus en [mode sombre](docs/screenshots/nexora-sombre.png), sur
-[mobile](docs/screenshots/nexora-mobile.png) et à l’[inscription](docs/screenshots/nexora-inscription.png).
+| Connexion                                                            | E-mail de réinitialisation                                         |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Page de connexion Whost](docs/screenshots/whiteprovider-clair.png) | ![E-mail Whost](docs/screenshots/whost-email-reinitialisation.png) |
 
 ## Démarrage rapide
 
@@ -40,7 +28,7 @@ npm run dev
 Ouvrir <http://localhost:5173> pour prévisualiser les écrans avec des données de démonstration.
 `npm run storybook` lance le catalogue des composants sur <http://localhost:6006>.
 
-## Installer les thèmes
+## Installer Whost-Theme
 
 Avec Java 21 et Maven, compiler le JAR depuis la racine du projet.
 
@@ -50,7 +38,7 @@ npm run build-keycloak-theme
 
 Installer `dist_keycloak/whiteprovider-identity-theme.jar` dans le dossier `providers/` de Keycloak,
 puis reconstruire et redémarrer le serveur. Dans la console, ouvrir **Realm settings → Themes** pour
-choisir le thème de connexion, de compte et d’e-mails. [Guide Keycloak](docs/keycloak.md)
+sélectionner `Whost-Theme` pour **Login theme**, **Account theme** et **Email theme**. [Guide Keycloak](docs/keycloak.md)
 
 ## Validation de bout en bout
 
@@ -72,7 +60,7 @@ Pour les vérifications rapides, lancer `npm run typecheck`, `npm run lint` et `
 
 ## Déploiement Docker et Coolify
 
-L’image Docker intègre Keycloak, le JAR des thèmes et les deux extensions. Elle prend en charge
+L’image Docker intègre Keycloak, le JAR du thème et les deux extensions. Elle prend en charge
 PostgreSQL et MariaDB. GitHub Actions construit l’image à chaque pull request et à chaque push sur
 `main`. La publication sur GHCR se déclenche à la publication d’une release GitHub.
 
@@ -85,6 +73,6 @@ s’active avec `WP_UMAMI_SCRIPT_URL` et `WP_UMAMI_WEBSITE_ID`.
 
 ## Documentation technique
 
-- [Architecture et ajout d’un thème](docs/architecture.md)
+- [Architecture et configuration du thème](docs/architecture.md)
 - [Composants et design system](docs/design-system.md)
 - [Authentification, données et sécurité](docs/security.md)

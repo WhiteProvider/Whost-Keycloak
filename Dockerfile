@@ -4,7 +4,7 @@
 #
 # Remplace `quay.io/keycloak/keycloak:<version>` dans le docker-compose Coolify :
 # même ENTRYPOINT, mêmes variables d'environnement (base, hostname, proxy),
-# avec en plus les thèmes wp-nexora, wp-whiteprovider et wp-generic
+# avec en plus Whost-Theme
 # (connexion, espace compte et e-mails).
 #
 # Base : PostgreSQL par défaut, MariaDB toujours possible (KC_DB=mariadb au

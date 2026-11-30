@@ -17,14 +17,11 @@ Navigateur ──GET──▶ Keycloak (login-actions/…) ──▶ template Fr
 Navigateur ──POST (formulaire natif, url.loginAction, champs/hidden Keycloak)──▶ Keycloak
 ```
 
-## Un JAR, plusieurs thèmes
+## Un JAR pour Whost-Theme
 
-`vite.config.ts` déclare `themeName: ["wp-generic", "wp-nexora", "wp-whiteprovider"]`. Keycloakify produit
-**un seul JAR** (`dist_keycloak/whiteprovider-identity-theme.jar`, nom fixé par `keycloakVersionTargets`)
-contenant trois thèmes, chacun avec les types `login`, `account` et `email`
-(`META-INF/keycloak-themes.json`). Au rendu, `kcContext.themeName`
-sélectionne la configuration de marque : le nom du realm n'est jamais utilisé pour choisir une marque.
-Un nom de thème inconnu retombe sur `wp-generic`.
+`vite.config.ts` enregistre `Whost-Theme` pour la connexion, l’espace compte et les e-mails.
+Keycloakify écrit le JAR dans `dist_keycloak/whiteprovider-identity-theme.jar`.
+Choisir `Whost-Theme` dans les réglages du realm.
 
 ## Extensions Keycloak
 
@@ -54,9 +51,7 @@ src/
 ├── config/
 │   ├── brand.types.ts             Type BrandConfig (couleurs, logo, typographie, liens, support…)
 │   └── index.ts                   getBrand(themeName) + thème de secours
-├── themes/                        Une configuration par thème + registre (index.ts)
-│   ├── generic.ts
-│   ├── nexora.ts
+├── themes/                        Configuration Whost et registre
 │   └── whiteprovider.ts
 ├── account-branding/              Marque appliquée à l'espace compte (variables PatternFly, logo)
 ├── keycloak-theme/
@@ -119,29 +114,11 @@ Correspondance avec les besoins : actions requises (`login-update-password`, `lo
 organisations, X.509, pages ajoutées par les futures versions de Keycloak) utilisent `DefaultPage` de
 Keycloakify, habillé par notre gabarit et `fallbackClasses.ts`. Elles restent fonctionnelles et cohérentes.
 
-## Ajouter un thème (nouvelle marque)
+## Ajuster la marque
 
-1. `vite.config.ts` : ajouter `"wp-acme"` à `THEME_NAMES`.
-2. `npx keycloakify update-kc-gen` : met à jour le type `ThemeName` ; TypeScript signale ce qui manque.
-3. `src/assets/brands/acme/` : logos (SVG recommandé, ou PNG transparent ; variante sombre facultative).
-   Une marque associée s'affiche avec `partnerLogo` ; l'espace compte n'accepte qu'une image
-   (`logo.accountMasthead`, modèle : `whiteprovider.ts`).
-4. `src/themes/acme.ts` : configuration `BrandConfig` (modèle : `nexora.ts`), puis l'ajouter au registre
-   `src/themes/index.ts`.
-5. `src/keycloak-theme/login/i18n.ts` : valeurs `"wp-acme"` des clés `brand*` en FR et EN.
-6. `src/keycloak-theme/login/mocks.ts` : entrées `PREVIEW_REALMS` (et `PREVIEW_PROVIDERS` si besoin).
-7. `npm run typecheck && npm test`, vérifier dans l'aperçu et Storybook.
-8. Publier une nouvelle version de l'image, déployer, activer `wp-acme` dans le realm.
-
-Aucun code de page n'est dupliqué : une marque n'est qu'une configuration et des textes.
-
-## Ajouter un client (nouveau realm)
-
-- **Sans identité dédiée** : choisir `wp-generic` dans le realm. Aucun développement, aucun déploiement.
-- **Avec identité dédiée** : suivre « Ajouter un thème », puis activer le nouveau thème dans le realm.
-
-Les realms futurs (ex. `demeures-de-tahiti`, `totalenergies-polynesie`, `tahiti-lagoon-resort`,
-`brasserie-hoa`) ne sont volontairement pas créés : ils utiliseront `wp-generic` ou un thème dédié.
+La configuration de Whost se trouve dans `src/themes/whiteprovider.ts`. Les textes de connexion
+sont dans `src/keycloak-theme/login/i18n.ts` et la mise en page des e-mails dans
+`src/keycloak-theme/email/html/template.ftl`.
 
 ## Développement
 
@@ -153,28 +130,28 @@ Les realms futurs (ex. `demeures-de-tahiti`, `totalenergies-polynesie`, `tahiti-
 
 ### Prévisualisation
 
-`npm run dev` ouvre l'aperçu : thème, page, scénario (nominal, erreurs, plusieurs fournisseurs SSO, clés
+`npm run dev` ouvre l'aperçu pour choisir la page, le scénario (nominal, erreurs, plusieurs fournisseurs SSO, clés
 d'accès, utilisateur identifié, action initiée par l'application) et langue. L'état est dans l'URL :
 
 ```
-http://localhost:5173/?theme=wp-nexora&page=register.ftl&lang=fr&scenario=error
+http://localhost:5173/?page=register.ftl&lang=fr&scenario=error
 ```
 
 ## Tests
 
-| Niveau            | Commande                                       | Contenu                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unitaires / rendu | `npm test`                                     | Contrats des formulaires (action, `name`, champs cachés, boutons à valeur), validation, erreurs, XSS, toutes les pages × 3 thèmes, FR/EN, axe-core                                                                                                                                                                                                                                                                   |
-| Bout en bout      | `npm run e2e:keycloak` puis `npm run test:e2e` | Keycloak 26.8.0 réel, bureau + mobile : connexion, erreurs, inscription, mot de passe oublié, mise à jour du mot de passe, OTP (configuration et connexion), enregistrement WebAuthn (authentificateur virtuel), fédération NEXORA → WhiteProvider, langue, mode sombre, absence de ressource tierce, espace compte (marque, profil, page « Connexion »), e-mails capturés par un SMTP de test local (`e2e/smtp.ts`) |
-| Compilation       | `npm run build-keycloak-theme`                 | JAR généré et inspecté                                                                                                                                                                                                                                                                                                                                                                                               |
-| Image Docker      | CI (`docker` job)                              | Construction de l'image à chaque PR                                                                                                                                                                                                                                                                                                                                                                                  |
+| Niveau            | Commande                                       | Contenu                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaires / rendu | `npm test`                                     | Contrats des formulaires (action, `name`, champs cachés, boutons à valeur), validation, erreurs, XSS, toutes les pages de Whost-Theme, FR/EN, axe-core                                                                                                                                                                                                                                                                |
+| Bout en bout      | `npm run e2e:keycloak` puis `npm run test:e2e` | Keycloak 26.8.2 réel, bureau + mobile : connexion, erreurs, inscription, mot de passe oublié, mise à jour du mot de passe, OTP (configuration et connexion), enregistrement WebAuthn (authentificateur virtuel), fédération OIDC vers WhiteProvider, langue, mode sombre, absence de ressource tierce, espace compte (marque, profil, page « Connexion »), e-mails capturés par un SMTP de test local (`e2e/smtp.ts`) |
+| Compilation       | `npm run build-keycloak-theme`                 | JAR généré et inspecté                                                                                                                                                                                                                                                                                                                                                                                                |
+| Image Docker      | CI (`docker` job)                              | Construction de l'image à chaque PR                                                                                                                                                                                                                                                                                                                                                                                   |
 
 Realms et comptes de test (`e2e/realms/`, données fictives, instance locale uniquement) :
 
-| Realm                        | Thème              | Comptes                                                                                                                                    |
-| ---------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `nexora`                     | `wp-nexora`        | `bob` (nominal), `carol` (mot de passe à changer), `dave` (OTP à configurer), `erin` (OTP configuré), `frank` (clé WebAuthn à enregistrer) |
-| `whiteprovider-altyssystems` | `wp-whiteprovider` | `alice` ; client `e2e-nexora-broker` utilisé par le fournisseur `whiteprovider` de `nexora`                                                |
+| Realm                        | Thème         | Comptes                                                                                                                                    |
+| ---------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `workspace-e2e`              | `Whost-Theme` | `bob` (nominal), `carol` (mot de passe à changer), `dave` (OTP à configurer), `erin` (OTP configuré), `frank` (clé WebAuthn à enregistrer) |
+| `whiteprovider-altyssystems` | `Whost-Theme` | `alice` ; client `e2e-workspace-broker` utilisé par le fournisseur `whiteprovider` de `workspace-e2e`                                      |
 
 Les tests `@mutation` modifient la base de test : relancer `npm run e2e:keycloak` (base recréée) avant
 une nouvelle exécution complète. Les realms de test configurent un SMTP sur `127.0.0.1:2525`, ouvert par les

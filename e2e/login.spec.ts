@@ -32,17 +32,17 @@ test.describe("Umami", () => {
     });
 });
 
-test.describe("NEXORA (wp-nexora)", () => {
-    test("affiche la page de connexion NEXORA en français", async ({ page }) => {
+test.describe("Espace de test (Whost-Theme)", () => {
+    test("affiche la page de connexion Espace de test en français", async ({ page }) => {
         await startLogin(page);
 
         await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connectez-vous à votre espace");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion à votre espace");
         await expect(page.getByLabel("Identifiant ou adresse e-mail")).toBeVisible();
         await expect(page.getByLabel("Mot de passe", { exact: true })).toBeVisible();
         await expect(page.getByRole("link", { name: "Mot de passe oublié ?" })).toBeVisible();
         await expect(page.getByRole("button", { name: "Se connecter", exact: true })).toBeVisible();
-        await expect(page.getByRole("link", { name: "Continuer avec WhiteProvider" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "WhiteProvider", exact: true })).toBeVisible();
     });
 
     test("refuse un mot de passe invalide et affiche l'erreur Keycloak", async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe("NEXORA (wp-nexora)", () => {
         await expect(page.locator('#kc-reset-password-form input[name="username"]')).toBeVisible();
 
         await page.getByRole("link", { name: /Retour à la connexion/ }).click();
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connectez-vous à votre espace");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion à votre espace");
     });
 
     test("changement de langue via les liens Keycloak", async ({ page }) => {
@@ -102,7 +102,7 @@ test.describe("NEXORA (wp-nexora)", () => {
         await page.getByRole("link", { name: "English" }).click();
 
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to your workspace");
-        await expect(page.getByRole("link", { name: "Continue with WhiteProvider" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "WhiteProvider", exact: true })).toBeVisible();
     });
 
     test("mode sombre : appliqué sans flash et mémorisé entre les pages", async ({ page }) => {
@@ -140,23 +140,25 @@ test.describe("NEXORA (wp-nexora)", () => {
     });
 });
 
-test.describe("Fédération NEXORA → WhiteProvider (alias whiteprovider)", () => {
-    test("se connecte à NEXORA via le realm central", async ({ page }) => {
+test.describe("Fédération du realm de test vers WhiteProvider", () => {
+    test("se connecte à l’application de test via le realm central", async ({ page }) => {
         await startLogin(page);
 
-        await page.getByRole("link", { name: "Continuer avec WhiteProvider" }).click();
+        await page.getByRole("link", { name: "WhiteProvider", exact: true }).click();
 
-        // Page de connexion du realm central, avec son propre thème.
+        // Page de connexion du realm central, avec le même thème.
         await page.waitForURL(/\/realms\/whiteprovider-altyssystems\//);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion à votre espace");
-        await expect(page.getByRole("link", { name: "Continuer avec WhiteProvider" })).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "WhiteProvider", exact: true })).toHaveCount(0);
 
         await page.getByLabel("Identifiant ou adresse e-mail").fill("alice");
         await page.getByLabel("Mot de passe", { exact: true }).fill("e2e-Collab-A-Password!");
         await page.getByRole("button", { name: "Se connecter", exact: true }).click();
 
         // Premier passage : Keycloak peut demander la revue du profil importé.
-        await page.waitForURL(url => url.origin === APP_ORIGIN || url.pathname.includes("/realms/nexora/"));
+        await page.waitForURL(
+            url => url.origin === APP_ORIGIN || url.pathname.includes("/realms/workspace-e2e/")
+        );
         if (new URL(page.url()).origin !== APP_ORIGIN) {
             await expect(page.locator("#kc-idp-review-profile-form")).toBeVisible();
             await page.locator('#kc-idp-review-profile-form button[type="submit"]').click();
@@ -166,7 +168,7 @@ test.describe("Fédération NEXORA → WhiteProvider (alias whiteprovider)", () 
     });
 });
 
-test.describe("WhiteProvider (wp-whiteprovider)", () => {
+test.describe("WhiteProvider (Whost-Theme)", () => {
     test("affiche la marque corporate et connecte l'utilisateur", async ({ page }) => {
         await page.goto("/realms/whiteprovider-altyssystems/account");
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion à votre espace");

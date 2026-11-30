@@ -10,7 +10,7 @@ import { expectRedirectedWithCode, startLogin, submitPassword, totp, withAppServ
 
 withAppServer();
 
-/** Secret brut du credential OTP importé pour « erin » (e2e/realms/nexora.json). */
+/** Secret brut du credential OTP importé pour « erin » (e2e/realms/workspace-e2e.json). */
 const ERIN_TOTP_SECRET = "e2e-erin-totp-secret-local";
 
 test.describe("inscription", () => {
@@ -26,7 +26,7 @@ test.describe("inscription", () => {
         await expect(submit).toBeDisabled();
 
         await form.locator('[name="username"]').fill("gaston");
-        await form.locator('[name="email"]').fill("gaston@nexora.test");
+        await form.locator('[name="email"]').fill("gaston@workspace-e2e.test");
         await form.locator('[name="firstName"]').fill("Gaston");
         await form.locator('[name="lastName"]').fill("Lagaffe");
         await form.locator('[name="password"]').fill("e2e-Gaston-Password!");
@@ -44,7 +44,7 @@ test.describe("inscription", () => {
 
         const form = page.locator("#kc-register-form");
         await form.locator('[name="username"]').fill("bob");
-        await form.locator('[name="email"]').fill("autre-bob@nexora.test");
+        await form.locator('[name="email"]').fill("autre-bob@workspace-e2e.test");
         await form.locator('[name="firstName"]').fill("Bob");
         await form.locator('[name="lastName"]').fill("Bis");
         await form.locator('[name="password"]').fill("e2e-Bob-Bis-Password!");
@@ -54,7 +54,7 @@ test.describe("inscription", () => {
         await expect(page.locator("#kc-register-form")).toBeVisible();
         await expect(page.locator('[name="username"]')).toHaveAttribute("aria-invalid", "true");
         await expect(page.locator("#input-error-username")).not.toBeEmpty();
-        await expect(page.locator('[name="email"]')).toHaveValue("autre-bob@nexora.test");
+        await expect(page.locator('[name="email"]')).toHaveValue("autre-bob@workspace-e2e.test");
     });
 });
 

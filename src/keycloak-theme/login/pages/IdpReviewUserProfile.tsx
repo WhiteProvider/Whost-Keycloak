@@ -11,7 +11,7 @@ const { kcClsx } = getKcClsx({ doUseDefaultCss: false, classes: {} });
 
 /**
  * idp-review-user-profile.ftl — revue du profil lors de la première connexion
- * via un fournisseur fédéré (ex. NEXORA → WhiteProvider).
+ * via un fournisseur fédéré (par exemple via un realm central).
  */
 export default function IdpReviewUserProfile(
     props: PageProps<"idp-review-user-profile.ftl"> & { doMakeUserConfirmPassword: boolean }

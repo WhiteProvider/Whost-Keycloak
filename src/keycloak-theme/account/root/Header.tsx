@@ -2,7 +2,7 @@
  * This file has been claimed for ownership from @keycloakify/keycloak-account-ui version 260700.0.3.
  */
 
-import { ArrowUpRight, ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LifeBuoy, LogOut, Menu, UserRound } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -30,6 +30,7 @@ export const Header = () => {
     const brand = getAccountBrand();
     const logo = brand?.logo;
     const brandName = brand?.productName;
+    const supportUrl = brand?.support?.url;
     const accountTitle = t("wpAccountTitle", {
         defaultValue: i18n.resolvedLanguage?.startsWith("fr") ? "Espace compte" : "Account"
     });
@@ -153,6 +154,20 @@ export const Header = () => {
                         )}
                     >
                         <DropdownList>
+                            {supportUrl !== undefined && (
+                                <DropdownItem
+                                    to={supportUrl}
+                                    isExternalLink
+                                    rel="noopener noreferrer"
+                                    icon={<LifeBuoy size={16} aria-hidden="true" />}
+                                >
+                                    {t("wpNeedHelp", {
+                                        defaultValue: i18n.resolvedLanguage?.startsWith("fr")
+                                            ? "Besoin d’aide ?"
+                                            : "Need help?"
+                                    })}
+                                </DropdownItem>
+                            )}
                             <DropdownItem
                                 icon={<LogOut size={16} aria-hidden="true" />}
                                 onClick={() => setShowLogout(true)}

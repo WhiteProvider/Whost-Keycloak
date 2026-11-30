@@ -2,9 +2,9 @@
     "realm": "whiteprovider-altyssystems",
     "displayName": "WhiteProvider",
     "enabled": true,
-    "loginTheme": "wp-whiteprovider",
-    "accountTheme": "wp-whiteprovider",
-    "emailTheme": "wp-whiteprovider",
+    "loginTheme": "Whost-Theme",
+    "accountTheme": "Whost-Theme",
+    "emailTheme": "Whost-Theme",
     "smtpServer": {
         "host": "127.0.0.1",
         "port": "2525",
@@ -61,15 +61,15 @@
     ],
     "clients": [
         {
-            "clientId": "e2e-nexora-broker",
-            "name": "NEXORA (fédération)",
+            "clientId": "e2e-workspace-broker",
+            "name": "Application de test (fédération)",
             "enabled": true,
             "protocol": "openid-connect",
             "publicClient": false,
-            "secret": "e2e-local-nexora-broker-secret",
+            "secret": "e2e-local-workspace-broker-secret",
             "standardFlowEnabled": true,
             "directAccessGrantsEnabled": false,
-            "redirectUris": ["http://localhost:8089/realms/nexora/broker/whiteprovider/endpoint"],
+            "redirectUris": ["http://localhost:8089/realms/workspace-e2e/broker/whiteprovider/endpoint"],
             "webOrigins": ["+"]
         },
         {

@@ -63,7 +63,7 @@ bouton `disabled` est exclu des données soumises.
 ## Responsive
 
 Mobile d'abord. Carte pleine largeur sur mobile, centrée sur tablette, mise en page « split » (panneau de
-marque à gauche, `<aside>`) sur grand écran pour les thèmes qui l'activent. Cibles tactiles ≥ 40 px.
+marque à gauche, `<aside>`) sur grand écran pour Whost-Theme. Cibles tactiles ≥ 40 px.
 Les tests Playwright tournent en bureau et en mobile (Pixel 7).
 
 ## Accessibilité (WCAG 2.2 AA)
@@ -72,5 +72,5 @@ Les tests Playwright tournent en bureau et en mobile (Pixel 7).
 - Formulaires : libellés explicites, champs requis indiqués, erreurs reliées et annoncées (`aria-live`).
 - Mot de passe : bouton afficher/masquer avec libellé fixe et `aria-pressed`.
 - Contrastes : couleurs de marque choisies pour un contraste AA sur leur fond ; vérifiés dans Storybook (addon a11y).
-- Tests automatiques axe-core sur les pages principales, dans les trois thèmes.
+- Tests automatiques axe-core sur les pages principales, avec Whost-Theme.
 - Langue du document (`lang`) fournie par Keycloak.

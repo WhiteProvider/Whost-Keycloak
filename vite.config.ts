@@ -4,20 +4,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { keycloakify } from "keycloakify/vite-plugin";
 import path from "node:path";
 
-/**
- * Chaque entrée de `themeName` devient un thème Keycloak sélectionnable
- * dans « Realm settings → Themes → Login theme ».
- * Toute nouvelle entrée doit avoir sa configuration dans `src/themes` (registre `src/themes/index.ts`)
- * (le typage `Record<ThemeName, BrandConfig>` l'impose à la compilation).
- */
-const THEME_NAMES = ["wp-generic", "wp-nexora", "wp-whiteprovider"];
-
 export default defineConfig({
     plugins: [
         react(),
         tailwindcss(),
         keycloakify({
-            themeName: THEME_NAMES,
+            themeName: "Whost-Theme",
             themeVersion: process.env.THEME_VERSION ?? "1.3.0",
             groupId: "net.whiteprovider.identity",
             artifactId: "whiteprovider-identity-theme",

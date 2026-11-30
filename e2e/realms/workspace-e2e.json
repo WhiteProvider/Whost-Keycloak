@@ -1,15 +1,15 @@
 {
-    "realm": "nexora",
-    "displayName": "NEXORA",
+    "realm": "workspace-e2e",
+    "displayName": "Espace de test",
     "enabled": true,
-    "loginTheme": "wp-nexora",
-    "accountTheme": "wp-nexora",
-    "emailTheme": "wp-nexora",
+    "loginTheme": "Whost-Theme",
+    "accountTheme": "Whost-Theme",
+    "emailTheme": "Whost-Theme",
     "smtpServer": {
         "host": "127.0.0.1",
         "port": "2525",
-        "from": "no-reply@nexora.test",
-        "fromDisplayName": "NEXORA"
+        "from": "no-reply@workspace-e2e.test",
+        "fromDisplayName": "Espace de test"
     },
     "internationalizationEnabled": true,
     "supportedLocales": ["fr", "en"],
@@ -21,7 +21,7 @@
     "users": [
         {
             "username": "bob",
-            "email": "bob@nexora.test",
+            "email": "bob@workspace-e2e.test",
             "firstName": "Bob",
             "lastName": "Durand",
             "enabled": true,
@@ -33,11 +33,11 @@
                     "temporary": false
                 }
             ],
-            "realmRoles": ["default-roles-nexora"]
+            "realmRoles": ["default-roles-workspace-e2e"]
         },
         {
             "username": "carol",
-            "email": "carol@nexora.test",
+            "email": "carol@workspace-e2e.test",
             "firstName": "Carol",
             "lastName": "Petit",
             "enabled": true,
@@ -50,11 +50,11 @@
                     "temporary": true
                 }
             ],
-            "realmRoles": ["default-roles-nexora"]
+            "realmRoles": ["default-roles-workspace-e2e"]
         },
         {
             "username": "dave",
-            "email": "dave@nexora.test",
+            "email": "dave@workspace-e2e.test",
             "firstName": "Dave",
             "lastName": "Martin",
             "enabled": true,
@@ -67,11 +67,11 @@
                     "temporary": false
                 }
             ],
-            "realmRoles": ["default-roles-nexora"]
+            "realmRoles": ["default-roles-workspace-e2e"]
         },
         {
             "username": "erin",
-            "email": "erin@nexora.test",
+            "email": "erin@workspace-e2e.test",
             "firstName": "Erin",
             "lastName": "Leroy",
             "enabled": true,
@@ -89,11 +89,11 @@
                     "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
                 }
             ],
-            "realmRoles": ["default-roles-nexora"]
+            "realmRoles": ["default-roles-workspace-e2e"]
         },
         {
             "username": "frank",
-            "email": "frank@nexora.test",
+            "email": "frank@workspace-e2e.test",
             "firstName": "Frank",
             "lastName": "Moreau",
             "enabled": true,
@@ -106,13 +106,13 @@
                     "temporary": false
                 }
             ],
-            "realmRoles": ["default-roles-nexora"]
+            "realmRoles": ["default-roles-workspace-e2e"]
         }
     ],
     "clients": [
         {
-            "clientId": "nexora-erp",
-            "name": "NEXORA ERP",
+            "clientId": "whost-e2e-client",
+            "name": "Application de test",
             "enabled": true,
             "protocol": "openid-connect",
             "publicClient": true,
@@ -134,8 +134,8 @@
             "trustEmail": false,
             "firstBrokerLoginFlowAlias": "first broker login",
             "config": {
-                "clientId": "e2e-nexora-broker",
-                "clientSecret": "e2e-local-nexora-broker-secret",
+                "clientId": "e2e-workspace-broker",
+                "clientSecret": "e2e-local-workspace-broker-secret",
                 "clientAuthMethod": "client_secret_post",
                 "authorizationUrl": "http://localhost:8089/realms/whiteprovider-altyssystems/protocol/openid-connect/auth",
                 "tokenUrl": "http://localhost:8089/realms/whiteprovider-altyssystems/protocol/openid-connect/token",

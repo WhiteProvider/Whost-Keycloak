@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { KcPage } from "@/keycloak-theme/kc.gen";
-import { themeNames, type ThemeName } from "@/keycloak-theme/kc.gen";
+import { KcPage, themeNames } from "@/keycloak-theme/kc.gen";
 import {
     getPreviewKcContext,
     PREVIEW_PAGES,
@@ -12,7 +11,6 @@ import {
 
 type PreviewState = {
     pageId: PageId;
-    themeName: ThemeName;
     languageTag: LanguageTag;
     scenario: PreviewScenario;
 };
@@ -20,12 +18,10 @@ type PreviewState = {
 function readState(): PreviewState {
     const params = new URLSearchParams(window.location.search);
     const pageId = params.get("page");
-    const themeName = params.get("theme");
     const languageTag = params.get("lang");
     const scenario = params.get("scenario");
     return {
         pageId: PREVIEW_PAGES.some(page => page.pageId === pageId) ? (pageId as PageId) : "login.ftl",
-        themeName: themeNames.includes(themeName as ThemeName) ? (themeName as ThemeName) : "wp-nexora",
         languageTag: languageTag === "en" ? "en" : "fr",
         scenario: PREVIEW_SCENARIOS.some(item => item.value === scenario)
             ? (scenario as PreviewScenario)
@@ -36,7 +32,6 @@ function readState(): PreviewState {
 function urlFor(state: PreviewState) {
     const params = new URLSearchParams({
         page: state.pageId,
-        theme: state.themeName,
         lang: state.languageTag,
         scenario: state.scenario
     });
@@ -54,6 +49,7 @@ export function PreviewApp() {
 
     const kcContext = getPreviewKcContext({
         ...state,
+        themeName: themeNames[0],
         buildLanguageUrl: languageTag => urlFor({ ...state, languageTag })
     });
 
@@ -75,18 +71,6 @@ export function PreviewApp() {
                         className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-300 bg-white/95 p-2 text-xs text-zinc-700 shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/95 dark:text-zinc-300"
                     >
                         <span className="px-1 font-semibold">Aperçu</span>
-                        <select
-                            aria-label="Thème"
-                            className={selectClass}
-                            value={state.themeName}
-                            onChange={event => navigate({ themeName: event.target.value as ThemeName })}
-                        >
-                            {themeNames.map(themeName => (
-                                <option key={themeName} value={themeName}>
-                                    {themeName}
-                                </option>
-                            ))}
-                        </select>
                         <select
                             aria-label="Page"
                             className={selectClass}

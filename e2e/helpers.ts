@@ -25,11 +25,11 @@ export function withAppServer() {
 
 /** Démarre un flux OIDC Authorization Code + PKCE, comme le ferait l'application cliente. */
 export async function startLogin(page: Page, options: { realm?: string; locale?: string } = {}) {
-    const { realm = "nexora", locale } = options;
+    const { realm = "workspace-e2e", locale } = options;
     const verifier = randomBytes(32).toString("base64url");
     const challenge = createHash("sha256").update(verifier).digest("base64url");
     const params = new URLSearchParams({
-        client_id: "nexora-erp",
+        client_id: "whost-e2e-client",
         redirect_uri: REDIRECT_URI,
         response_type: "code",
         scope: "openid",

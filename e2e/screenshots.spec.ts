@@ -12,7 +12,7 @@ const OUTPUT_DIR = process.env.SCREENSHOTS_DIR ?? "test-results/screenshots";
 const smtp = withSmtpSink();
 
 const pages = [
-    { name: "nexora-login", url: "/realms/nexora/account" },
+    { name: "workspace-e2e-login", url: "/realms/workspace-e2e/account" },
     { name: "whiteprovider-login", url: "/realms/whiteprovider-altyssystems/account" }
 ];
 
@@ -35,7 +35,7 @@ for (const { name, url } of pages) {
 }
 
 const accounts = [
-    { name: "nexora-account", realm: "nexora", username: "bob", password: "e2e-Bob-Password!" },
+    { name: "workspace-e2e-account", realm: "workspace-e2e", username: "bob", password: "e2e-Bob-Password!" },
     {
         name: "whiteprovider-account",
         realm: "whiteprovider-altyssystems",
@@ -58,11 +58,13 @@ for (const { name, realm, username, password } of accounts) {
     }
 }
 
-test("nexora-email — réinitialisation du mot de passe", async ({ page }, testInfo) => {
-    const mail = await smtp.nextMailTo("bob@nexora.test", () => requestPasswordReset(page, "nexora", "bob"));
+test("workspace-e2e-email — réinitialisation du mot de passe", async ({ page }, testInfo) => {
+    const mail = await smtp.nextMailTo("bob@workspace-e2e.test", () =>
+        requestPasswordReset(page, "workspace-e2e", "bob")
+    );
     await page.setContent(mimePart(mail.raw, "text/html") ?? "");
     await page.screenshot({
-        path: `${OUTPUT_DIR}/nexora-email-${testInfo.project.name}.png`,
+        path: `${OUTPUT_DIR}/workspace-e2e-email-${testInfo.project.name}.png`,
         fullPage: true
     });
 });

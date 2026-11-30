@@ -102,7 +102,8 @@ export type BrandConfig = {
     };
     /**
      * Sociétés derrière la marque : site et adresse de support de chacune, affichés dans
-     * le pied de page, sur la page d'erreur et dans les e-mails. Remplace `support`.
+     * le pied de page, sur la page d'erreur et dans les e-mails.
+     * Les adresses remplacent `support.email` et complètent `support.url`.
      */
     organizations?: BrandOrganization[];
     /**

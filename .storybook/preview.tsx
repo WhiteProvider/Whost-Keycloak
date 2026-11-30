@@ -1,7 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import { BrandProvider } from "../src/components";
 import { getBrand } from "../src/config";
-import { themeNames, type ThemeName } from "../src/keycloak-theme/kc.gen";
+import { themeNames } from "../src/keycloak-theme/kc.gen";
 import type { LanguageTag } from "../src/keycloak-theme/login/mocks";
 import { StoryGlobalsContext } from "../src/keycloak-theme/login/storyGlobals";
 import { COLOR_SCHEME_STORAGE_KEY } from "../src/lib/colorScheme";
@@ -9,10 +9,6 @@ import "../src/styles/index.css";
 
 const preview: Preview = {
     globalTypes: {
-        brand: {
-            description: "Thème Keycloak (marque)",
-            toolbar: { title: "Marque", icon: "paintbrush", items: [...themeNames], dynamicTitle: true }
-        },
         locale: {
             description: "Langue",
             toolbar: {
@@ -40,7 +36,6 @@ const preview: Preview = {
         }
     },
     initialGlobals: {
-        brand: "wp-nexora",
         locale: "fr",
         scheme: "light"
     },
@@ -50,7 +45,7 @@ const preview: Preview = {
     },
     decorators: [
         (Story, context) => {
-            const themeName = context.globals.brand as ThemeName;
+            const [themeName] = themeNames;
             const languageTag = context.globals.locale as LanguageTag;
             const scheme = context.globals.scheme as string;
 

@@ -60,8 +60,9 @@ test.describe("second facteur par code e-mail", () => {
         const code = codeFrom(mail);
         expect(html).toContain(code);
         expect(html).toContain("WhiteProvider &amp; Altys Systems");
-        expect(html).toContain("www.whiteprovider.pf · www.altyssystems.net");
-        expect(html).toContain("support@whiteprovider.pf · support@altyssystems.net");
+        expect(html).toContain(">Votre code de connexion</h1>");
+        expect(html).toContain('class="whost-code"');
+        expect(html).toContain("background-color:#F7F7F4");
 
         await submitEmailCode(page, code === "000000" ? "111111" : "000000");
         await expect(page.locator('input[name="emailCode"]')).toHaveAttribute("aria-invalid", "true");

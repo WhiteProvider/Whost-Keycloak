@@ -8,19 +8,21 @@ afterEach(() => {
 
 describe("applyAccountBrand", () => {
     it("pose les variables de la marque et la mémorise pour l'en-tête", () => {
-        const brand = applyAccountBrand("wp-nexora");
+        const brand = applyAccountBrand("Whost-Theme");
         const { style } = document.documentElement;
 
-        expect(brand).toBe(themes["wp-nexora"]);
-        expect(getAccountBrand()).toBe(themes["wp-nexora"]);
+        expect(brand).toBe(themes["Whost-Theme"]);
+        expect(getAccountBrand()).toBe(themes["Whost-Theme"]);
         expect(style.getPropertyValue("--brand-primary-light")).toBe(
-            themes["wp-nexora"].colors.light.primary
+            themes["Whost-Theme"].colors.light.primary
         );
-        expect(style.getPropertyValue("--brand-primary-dark")).toBe(themes["wp-nexora"].colors.dark.primary);
+        expect(style.getPropertyValue("--brand-primary-dark")).toBe(
+            themes["Whost-Theme"].colors.dark.primary
+        );
         expect(style.getPropertyValue("--wp-font-sans")).toContain("Inter Variable");
     });
 
-    it("se rabat sur le thème générique pour un nom inconnu", () => {
-        expect(applyAccountBrand("inconnu")).toBe(themes["wp-generic"]);
+    it("se rabat sur le thème Whost pour un nom inconnu", () => {
+        expect(applyAccountBrand("inconnu")).toBe(themes["Whost-Theme"]);
     });
 });

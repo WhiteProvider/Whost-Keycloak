@@ -4,9 +4,9 @@ import type { BrandConfig } from "./brand.types";
 
 export type * from "./brand.types";
 
-export const FALLBACK_THEME_NAME: ThemeName = "wp-generic";
+export const FALLBACK_THEME_NAME: ThemeName = "Whost-Theme";
 
-/** Configuration du thème actif ; thème générique si le nom est inconnu. */
+/** Configuration du thème actif, avec Whost-Theme en secours. */
 export function getBrand(themeName: string): BrandConfig {
     return (themes as Record<string, BrandConfig | undefined>)[themeName] ?? themes[FALLBACK_THEME_NAME];
 }

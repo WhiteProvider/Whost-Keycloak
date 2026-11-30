@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@/keycloak-theme/kc.gen";
 import type { ColorSchemePreference } from "@/config";
-import whiteproviderLogo from "@/assets/brands/whiteprovider/logo.png";
-import altysLogo from "@/assets/brands/altys/logo.png";
+import whiteproviderLogo from "@/keycloak-theme/email/resources/img/whiteprovider/logo.png";
+import altysLogo from "@/keycloak-theme/email/resources/img/altys/logo.png";
 import {
     AlertMessage,
     AuthCard,
@@ -151,7 +151,7 @@ export const Logos: Story = {
 export const Carte: Story = {
     args: {
         title: "Connectez-vous à votre espace",
-        subtitle: "Accédez à NEXORA ERP avec votre compte.",
+        subtitle: "Espace sécurisé des collaborateurs WhiteProvider et Altys Systems.",
         children: <PrimaryButton>Se connecter</PrimaryButton>
     },
     render: args => (

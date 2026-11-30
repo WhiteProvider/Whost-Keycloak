@@ -28,7 +28,7 @@ export function renderPage<Page extends PageId>(params: {
 }) {
     const kcContext = getPreviewKcContext({
         pageId: params.pageId,
-        themeName: params.themeName ?? "wp-nexora",
+        themeName: params.themeName ?? "Whost-Theme",
         languageTag: params.languageTag ?? "fr",
         scenario: params.scenario,
         overrides: params.overrides

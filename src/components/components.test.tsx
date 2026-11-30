@@ -10,7 +10,7 @@ import { SanitizedHtml } from "./SanitizedHtml";
 
 describe("ThemeSwitcher (intégré au gabarit)", () => {
     it("applique le mode sombre, mémorise le choix et se pilote au clavier", async () => {
-        const { user } = await renderPage({ pageId: "login.ftl", themeName: "wp-nexora" });
+        const { user } = await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme" });
         const group = screen.getByRole("radiogroup", { name: "Apparence" });
 
         await user.click(screen.getByRole("radio", { name: "Sombre" }));
@@ -28,11 +28,11 @@ describe("ThemeSwitcher (intégré au gabarit)", () => {
     });
 
     it("injecte les couleurs de la marque dans les variables CSS", async () => {
-        await renderPage({ pageId: "login.ftl", themeName: "wp-nexora" });
+        await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme" });
         const style = document.documentElement.style;
 
-        expect(style.getPropertyValue("--brand-primary-light")).toBe("#3730a3");
-        expect(style.getPropertyValue("--wp-radius")).toBe("10px");
+        expect(style.getPropertyValue("--brand-primary-light")).toBe("#0a0a0b");
+        expect(style.getPropertyValue("--wp-radius")).toBe("6px");
         expect(style.getPropertyValue("--wp-font-sans")).toContain("Inter Variable");
     });
 });
@@ -83,11 +83,11 @@ describe("LanguageSwitcher", () => {
     });
 });
 
-describe("BrandLogo (gabarit wp-whiteprovider)", () => {
+describe("BrandLogo (gabarit Whost-Theme)", () => {
     it("affiche les logos WhiteProvider et Altys Systems avec les deux noms dans un même libellé", async () => {
         const { container } = await renderPage({
             pageId: "login.ftl",
-            themeName: "wp-whiteprovider"
+            themeName: "Whost-Theme"
         });
         const sources = Array.from(container.querySelectorAll("img"), img => img.getAttribute("src"));
 
@@ -98,7 +98,7 @@ describe("BrandLogo (gabarit wp-whiteprovider)", () => {
     });
 
     it("regroupe support, sites et pages légales dans un menu déroulant du pied de page", async () => {
-        const { user } = await renderPage({ pageId: "login.ftl", themeName: "wp-whiteprovider" });
+        const { user } = await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme" });
         const footer = within(screen.getByRole("navigation", { name: "Aide et informations" }));
         const trigger = footer.getByRole("button", { name: "Aide et informations" });
 
@@ -107,6 +107,9 @@ describe("BrandLogo (gabarit wp-whiteprovider)", () => {
         expect(trigger).toHaveAttribute("aria-expanded", "true");
 
         const support = within(footer.getByRole("list", { name: "Support" }));
+        const assistance = support.getByRole("link", { name: /Besoin d'aide/ });
+        expect(assistance).toHaveAttribute("href", "https://assistance.whost.app/");
+        expect(assistance).toHaveAttribute("target", "_blank");
         expect(support.getByRole("link", { name: /WhiteProvider/ })).toHaveAttribute(
             "href",
             "mailto:support@whiteprovider.pf"
@@ -115,7 +118,7 @@ describe("BrandLogo (gabarit wp-whiteprovider)", () => {
             "href",
             "mailto:support@altyssystems.net"
         );
-        expect(support.getByRole("link", { name: /WhiteProvider/ })).toHaveFocus();
+        expect(assistance).toHaveFocus();
 
         const websites = within(footer.getByRole("list", { name: "Sites internet" }));
         expect(websites.getByRole("link", { name: /whiteprovider\.pf/ })).toHaveAttribute(

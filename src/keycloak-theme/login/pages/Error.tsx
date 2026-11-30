@@ -35,6 +35,8 @@ export default function ErrorPage(props: PageProps<"error.ftl">) {
                         <SecondaryButton
                             key={contact.href}
                             href={contact.href}
+                            target={contact.external ? "_blank" : undefined}
+                            rel={contact.external ? "noopener noreferrer" : undefined}
                             className="border-transparent shadow-none"
                         >
                             {contact.label}

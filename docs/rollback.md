@@ -35,7 +35,7 @@ ou 1.3.0 à 1.1.0 relève du scénario 4. Avec PostgreSQL en `sslmode=verify-ful
 
 ### 3. Revenir à l'image officielle d'origine
 
-1. Remettre les thèmes standard (scénario 1) sur **tous** les realms qui utilisent `wp-*`
+1. Remettre les thèmes standard (scénario 1) sur **tous** les realms qui utilisent `Whost-Theme`
    (sinon Keycloak ne trouvera plus le thème après le retour à l'image officielle et utilisera le thème par défaut
    en journalisant une erreur).
 2. Restaurer le Compose d'origine sauvegardé (ou remettre `image: quay.io/keycloak/keycloak:26.1`).

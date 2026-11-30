@@ -122,7 +122,7 @@ jobs:
               run: |
                   bash e2e/start-keycloak.sh > keycloak.log 2>&1 &
                   for _ in $(seq 1 90); do
-                      if curl -fs http://localhost:8089/realms/nexora/.well-known/openid-configuration > /dev/null; then
+                      if curl -fs http://localhost:8089/realms/workspace-e2e/.well-known/openid-configuration > /dev/null; then
                           exit 0
                       fi
                       sleep 2

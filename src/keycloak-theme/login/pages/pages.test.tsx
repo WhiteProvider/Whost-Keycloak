@@ -69,7 +69,7 @@ describe("contrats des formulaires Keycloak", () => {
         const form = formOf(container, "#kc-email-code-form");
         const resendForm = formOf(container, "#kc-email-code-resend-form");
 
-        expect(screen.getByText(/m•••e@nexora\.fr/)).toBeInTheDocument();
+        expect(screen.getByText(/m•••e@example\.test/)).toBeInTheDocument();
         expect(form).toHaveAttribute("action", kcContext.url.loginAction);
         expect(resendForm).toHaveAttribute("action", kcContext.url.loginAction);
         expect(form.querySelector('input[name="resend"]')).toBeNull();

@@ -7,6 +7,9 @@
 # account/root/Header.tsx
 # account/root/PageNav.tsx
 # account/root/Root.tsx
+# email/html/email-verification-with-code.ftl
+# email/html/email-verification.ftl
+# email/html/password-reset.ftl
 # email/html/template.ftl
 # account/components/page/Page.tsx
 # shared/keycloak-ui-shared/scroll-form/FormTitle.tsx
@@ -17,8 +20,6 @@
 # === @keycloakify/email-native v260007.0.0 ===
 /email/html/email-test.ftl
 /email/html/email-update-confirmation.ftl
-/email/html/email-verification-with-code.ftl
-/email/html/email-verification.ftl
 /email/html/event-login_error.ftl
 /email/html/event-remove_credential.ftl
 /email/html/event-remove_totp.ftl
@@ -30,7 +31,6 @@
 /email/html/executeActions.ftl
 /email/html/identity-provider-link.ftl
 /email/html/org-invite.ftl
-/email/html/password-reset.ftl
 /email/messages/messages_ar.properties
 /email/messages/messages_ca.properties
 /email/messages/messages_cs.properties

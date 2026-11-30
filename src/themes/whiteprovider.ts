@@ -1,7 +1,7 @@
 import type { BrandConfig } from "@/config/brand.types";
-import logo from "@/assets/brands/whiteprovider/logo.png";
+import logo from "@/keycloak-theme/email/resources/img/whiteprovider/logo.png";
 import masthead from "@/assets/brands/whiteprovider/masthead-dark.png";
-import altysLogo from "@/assets/brands/altys/logo.png";
+import altysLogo from "@/keycloak-theme/email/resources/img/altys/logo.png";
 
 /**
  * Realm `whiteprovider-altyssystems` — WhiteProvider / Altys Systems, toutes organisations
@@ -42,6 +42,7 @@ export const whiteprovider: BrandConfig = {
         { kind: "legalNotice", href: "https://www.whiteprovider.pf/fr/mentions-legales" },
         { kind: "privacy", href: "https://www.whiteprovider.pf/fr/politique-de-confidentialite" }
     ],
+    support: { url: "https://assistance.whost.app/" },
     organizations: [
         {
             name: "WhiteProvider",

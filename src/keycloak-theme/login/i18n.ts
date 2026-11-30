@@ -4,8 +4,6 @@ import type { ThemeName } from "../kc.gen";
 /**
  * Traductions du thème.
  *
- * - Les clés « brand* » sont définies par thème (une valeur par marque) :
- *   ajouter un thème dans `vite.config.ts` impose d'y ajouter ses textes.
  * - Les autres clés complètent les messages Keycloak par défaut.
  * - Keycloakify analyse ce fichier à la compilation : les traductions doivent
  *   rester déclarées en ligne (pas d'import depuis un autre fichier).
@@ -18,32 +16,12 @@ const { useI18n, ofTypeI18n } = i18nBuilder
     .withThemeName<ThemeName>()
     .withCustomTranslations({
         fr: {
-            brandLoginTitle: {
-                "wp-generic": "Connexion",
-                "wp-nexora": "Connectez-vous à votre espace",
-                "wp-whiteprovider": "Connexion à votre espace"
-            },
-            brandLoginSubtitle: {
-                "wp-generic": "Saisissez vos identifiants pour continuer.",
-                "wp-nexora": "Accédez à NEXORA ERP avec votre compte.",
-                "wp-whiteprovider": "Espace sécurisé des collaborateurs WhiteProvider et Altys Systems."
-            },
-            brandWelcomeTitle: {
-                "wp-generic": "Bienvenue",
-                "wp-nexora": "Pilotez votre activité, en toute sérénité.",
-                "wp-whiteprovider": "L'infrastructure de confiance de vos applications."
-            },
-            brandWelcomeDescription: {
-                "wp-generic": "Authentification sécurisée.",
-                "wp-nexora": "Un ERP moderne, pensé pour la clarté et la performance.",
-                "wp-whiteprovider":
-                    "Hébergement, identité et services managés par WhiteProvider et Altys Systems. Un seul compte pour l'ensemble de vos outils."
-            },
-            brandFeaturedIdpLabel: {
-                "wp-generic": "Continuer avec l'authentification unique",
-                "wp-nexora": "Continuer avec WhiteProvider",
-                "wp-whiteprovider": "Continuer avec l'authentification unique"
-            },
+            brandLoginTitle: "Connexion à votre espace",
+            brandLoginSubtitle: "Espace sécurisé des collaborateurs WhiteProvider et Altys Systems.",
+            brandWelcomeTitle: "L'infrastructure de confiance de vos applications.",
+            brandWelcomeDescription:
+                "Hébergement, identité et services managés par WhiteProvider et Altys Systems. Un seul compte pour l'ensemble de vos outils.",
+            brandFeaturedIdpLabel: "Continuer avec l'authentification unique",
 
             wpSkipToContent: "Aller au contenu principal",
             wpAppearance: "Apparence",
@@ -146,32 +124,12 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             deleteCredentialMessage: "Voulez-vous supprimer {0} ?"
         },
         en: {
-            brandLoginTitle: {
-                "wp-generic": "Sign in",
-                "wp-nexora": "Sign in to your workspace",
-                "wp-whiteprovider": "Sign in to your workspace"
-            },
-            brandLoginSubtitle: {
-                "wp-generic": "Enter your credentials to continue.",
-                "wp-nexora": "Access NEXORA ERP with your account.",
-                "wp-whiteprovider": "Secure workspace for WhiteProvider and Altys Systems staff."
-            },
-            brandWelcomeTitle: {
-                "wp-generic": "Welcome",
-                "wp-nexora": "Run your business with confidence.",
-                "wp-whiteprovider": "The trusted infrastructure behind your applications."
-            },
-            brandWelcomeDescription: {
-                "wp-generic": "Secure authentication.",
-                "wp-nexora": "A modern ERP, designed for clarity and performance.",
-                "wp-whiteprovider":
-                    "Hosting, identity and managed services by WhiteProvider and Altys Systems. One account for all your tools."
-            },
-            brandFeaturedIdpLabel: {
-                "wp-generic": "Continue with single sign-on",
-                "wp-nexora": "Continue with WhiteProvider",
-                "wp-whiteprovider": "Continue with single sign-on"
-            },
+            brandLoginTitle: "Sign in to your workspace",
+            brandLoginSubtitle: "Secure workspace for WhiteProvider and Altys Systems staff.",
+            brandWelcomeTitle: "The trusted infrastructure behind your applications.",
+            brandWelcomeDescription:
+                "Hosting, identity and managed services by WhiteProvider and Altys Systems. One account for all your tools.",
+            brandFeaturedIdpLabel: "Continue with single sign-on",
 
             wpSkipToContent: "Skip to main content",
             wpAppearance: "Appearance",

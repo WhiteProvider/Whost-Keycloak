@@ -14,7 +14,7 @@ const kcContextExtension: KcContextExtension = {
 
 const kcContextExtensionPerPage: KcContextExtensionPerPage = {
     "wp-login-email-code.ftl": {
-        wpEmailCodeAddress: "m•••e@nexora.fr",
+        wpEmailCodeAddress: "m•••e@example.test",
         wpEmailCodeTtl: 5,
         wpEmailCodeLength: 6
     }
@@ -72,22 +72,7 @@ export const PREVIEW_PAGES: { pageId: PageId; label: string; custom: boolean }[]
     { pageId: "code.ftl", label: "Code d'autorisation", custom: false }
 ];
 
-/** Realms simulés pour chaque thème (reflète la configuration de production). */
-export const PREVIEW_REALMS: Record<ThemeName, { name: string; displayName: string }> = {
-    "wp-generic": { name: "client-demo", displayName: "Client Démo" },
-    "wp-nexora": { name: "nexora", displayName: "NEXORA" },
-    "wp-whiteprovider": { name: "whiteprovider-altyssystems", displayName: "WhiteProvider" }
-};
-
-/** Fournisseurs d'identité simulés, tels que Keycloak les exposerait dans `social.providers`. */
-export const PREVIEW_PROVIDERS: Record<
-    ThemeName,
-    { alias: string; displayName: string; providerId: string }[]
-> = {
-    "wp-generic": [],
-    "wp-nexora": [{ alias: "whiteprovider", displayName: "WhiteProvider", providerId: "oidc" }],
-    "wp-whiteprovider": []
-};
+const previewRealm = { name: "whost-demo", displayName: "WhiteProvider" };
 
 export function messagesPerFieldMock(errors: Record<string, string>): KcContext["messagesPerField"] {
     const get = (fieldName: string) => errors[fieldName] ?? "";
@@ -200,7 +185,7 @@ function scenarioOverrides(params: {
                 auth: {
                     showUsername: true,
                     showResetCredentials: false,
-                    attemptedUsername: "marie.durand@nexora.fr"
+                    attemptedUsername: "marie.durand@example.test"
                 }
             } as DeepPartial<KcContext>;
         case "app-initiated":
@@ -226,11 +211,9 @@ export function getPreviewKcContext(params: {
         buildLanguageUrl = tag => `#lang-${tag}`,
         overrides = {}
     } = params;
-    const realm = PREVIEW_REALMS[themeName];
-
     const baseOverrides = {
         themeName,
-        realm: { name: realm.name, displayName: realm.displayName, displayNameHtml: realm.displayName },
+        realm: { ...previewRealm, displayNameHtml: previewRealm.displayName },
         locale: {
             currentLanguageTag: languageTag,
             supported: [
@@ -240,10 +223,7 @@ export function getPreviewKcContext(params: {
         },
         social: {
             displayInfo: true,
-            providers: PREVIEW_PROVIDERS[themeName].map(provider => ({
-                ...provider,
-                loginUrl: `#${provider.alias}`
-            }))
+            providers: []
         }
     };
 

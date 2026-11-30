@@ -2,9 +2,9 @@
     "realm": "mfa-email-e2e",
     "displayName": "WhiteProvider & Altys Systems",
     "enabled": true,
-    "loginTheme": "wp-whiteprovider",
-    "accountTheme": "wp-whiteprovider",
-    "emailTheme": "wp-whiteprovider",
+    "loginTheme": "Whost-Theme",
+    "accountTheme": "Whost-Theme",
+    "emailTheme": "Whost-Theme",
     "smtpServer": {
         "host": "127.0.0.1",
         "port": "2525",
@@ -211,7 +211,7 @@
     ],
     "clients": [
         {
-            "clientId": "nexora-erp",
+            "clientId": "whost-e2e-client",
             "name": "Application de test",
             "enabled": true,
             "protocol": "openid-connect",

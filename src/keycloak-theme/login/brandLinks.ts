@@ -1,8 +1,6 @@
-import type { FooterLinkGroup } from "@/components";
+import type { FooterLink, FooterLinkGroup } from "@/components";
 import type { BrandConfig, LegalLinkKind } from "@/config";
 import type { I18n } from "./i18n";
-
-export type BrandLink = { label: string; href: string };
 
 const LEGAL_LABEL_KEY = {
     privacy: "wpLegalPrivacy",
@@ -11,21 +9,35 @@ const LEGAL_LABEL_KEY = {
     cookies: "wpLegalCookies"
 } as const satisfies Record<LegalLinkKind, string>;
 
-/** Contacts du support : un par société si la marque en déclare, sinon le support unique. */
-export function supportLinks(brand: BrandConfig, msgStr: I18n["msgStr"]): BrandLink[] {
+function portalLinks(brand: BrandConfig, msgStr: I18n["msgStr"]): FooterLink[] {
+    const href = brand.support?.url;
+    return href === undefined
+        ? []
+        : [{ label: msgStr("wpNeedHelp"), href, detail: hostname(href), external: true }];
+}
+
+/** Le portail d'assistance et les contacts e-mail pertinents pour la marque. */
+export function supportLinks(brand: BrandConfig, msgStr: I18n["msgStr"]): FooterLink[] {
+    const portal = portalLinks(brand, msgStr);
     if (brand.organizations !== undefined && brand.organizations.length > 0) {
-        return brand.organizations.map(organization => ({
-            label: msgStr("wpContactSupportOf", organization.name),
-            href: `mailto:${organization.supportEmail}`
-        }));
+        return [
+            ...portal,
+            ...brand.organizations.map(organization => ({
+                label: msgStr("wpContactSupportOf", organization.name),
+                href: `mailto:${organization.supportEmail}`
+            }))
+        ];
     }
-    if (brand.support?.url !== undefined) {
-        return [{ label: msgStr("wpContactSupport"), href: brand.support.url }];
+    if (portal.length === 0 && brand.support?.email !== undefined) {
+        return [
+            {
+                label: msgStr("wpContactSupport"),
+                href: `mailto:${brand.support.email}`,
+                detail: brand.support.email
+            }
+        ];
     }
-    if (brand.support?.email !== undefined) {
-        return [{ label: msgStr("wpContactSupport"), href: `mailto:${brand.support.email}` }];
-    }
-    return [];
+    return portal;
 }
 
 function hostname(url: string): string {
@@ -37,16 +49,15 @@ export function footerGroups(brand: BrandConfig, msgStr: I18n["msgStr"]): Footer
     const organizations = brand.organizations ?? [];
     const support =
         organizations.length > 0
-            ? organizations.map(organization => ({
-                  label: organization.name,
-                  detail: organization.supportEmail,
-                  href: `mailto:${organization.supportEmail}`
-              }))
-            : supportLinks(brand, msgStr).map(link => ({
-                  ...link,
-                  detail: link.href.startsWith("mailto:") ? link.href.slice("mailto:".length) : undefined,
-                  external: !link.href.startsWith("mailto:")
-              }));
+            ? [
+                  ...portalLinks(brand, msgStr),
+                  ...organizations.map(organization => ({
+                      label: organization.name,
+                      detail: organization.supportEmail,
+                      href: `mailto:${organization.supportEmail}`
+                  }))
+              ]
+            : supportLinks(brand, msgStr);
 
     return [
         { label: msgStr("wpFooterSupport"), links: support },

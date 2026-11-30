@@ -4,10 +4,10 @@ import { getPreviewKcContext } from "../mocks";
 import { captureSubmissions, renderKcContext, renderPage } from "@/test/renderKcPage";
 
 describe("login.ftl — parcours de connexion", () => {
-    it("NEXORA : affiche le titre, les champs et le bouton attendus", async () => {
-        await renderPage({ pageId: "login.ftl", themeName: "wp-nexora" });
+    it("affiche le titre, les champs et le bouton attendus", async () => {
+        await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme" });
 
-        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Connectez-vous à votre espace");
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Connexion à votre espace");
         expect(screen.getByLabelText("Identifiant ou adresse e-mail")).toHaveAttribute("name", "username");
         expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("name", "password");
         expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("type", "password");
@@ -66,9 +66,9 @@ describe("login.ftl — parcours de connexion", () => {
         expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("name", "password");
     });
 
-    it("NEXORA : le bouton « Continuer avec WhiteProvider » utilise l'URL fournie par Keycloak pour l'alias whiteprovider", async () => {
-        const { kcContext } = await renderPage({ pageId: "login.ftl", themeName: "wp-nexora" });
-        const link = screen.getByRole("link", { name: "Continuer avec WhiteProvider" });
+    it("le bouton WhiteProvider utilise l'URL du fournisseur donnée par Keycloak", async () => {
+        const { kcContext } = await renderPage({ pageId: "login.ftl", scenario: "sso" });
+        const link = screen.getByRole("link", { name: "WhiteProvider" });
         const provider = kcContext.social?.providers?.[0];
 
         expect(provider?.alias).toBe("whiteprovider");
@@ -76,10 +76,10 @@ describe("login.ftl — parcours de connexion", () => {
         expect(link).toHaveAttribute("href", provider?.loginUrl);
     });
 
-    it("affiche le fournisseur mis en avant en premier, puis les autres fournisseurs du realm", async () => {
+    it("affiche les fournisseurs d'identité transmis par Keycloak dans l'ordre du realm", async () => {
         const { container } = await renderPage({
             pageId: "login.ftl",
-            themeName: "wp-nexora",
+            themeName: "Whost-Theme",
             scenario: "sso"
         });
         const providers = within(container.querySelector<HTMLElement>("#kc-social-providers")!).getAllByRole(
@@ -87,14 +87,14 @@ describe("login.ftl — parcours de connexion", () => {
         );
 
         expect(providers.map(link => link.textContent?.trim())).toEqual([
-            "Continuer avec WhiteProvider",
+            "WhiteProvider",
             "Microsoft Entra ID",
             "Google Workspace"
         ]);
     });
 
     it("n'affiche aucun bouton SSO si le fournisseur n'est pas configuré dans le realm", async () => {
-        const { container } = await renderPage({ pageId: "login.ftl", themeName: "wp-whiteprovider" });
+        const { container } = await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme" });
 
         expect(container.querySelector("#kc-social-providers")).toBeNull();
         expect(screen.queryByRole("link", { name: /Continuer avec/ })).toBeNull();
@@ -114,7 +114,7 @@ describe("login.ftl — parcours de connexion", () => {
     it("assainit les messages du serveur (protection XSS)", async () => {
         const kcContext = getPreviewKcContext({
             pageId: "login.ftl",
-            themeName: "wp-nexora",
+            themeName: "Whost-Theme",
             languageTag: "fr"
         });
         kcContext.message = {
@@ -133,7 +133,9 @@ describe("login.ftl — parcours de connexion", () => {
     it("utilisateur identifié : affiche le compte et le lien de redémarrage du flux", async () => {
         const { kcContext } = await renderPage({ pageId: "login.ftl", scenario: "identified" });
 
-        expect(document.getElementById("kc-attempted-username")).toHaveTextContent("marie.durand@nexora.fr");
+        expect(document.getElementById("kc-attempted-username")).toHaveTextContent(
+            "marie.durand@example.test"
+        );
         expect(screen.getByRole("link", { name: /Changer de compte/ })).toHaveAttribute(
             "href",
             kcContext.url.loginRestartFlowUrl
@@ -163,25 +165,17 @@ describe("login.ftl — parcours de connexion", () => {
     });
 
     it("anglais : utilise les textes de la marque traduits", async () => {
-        await renderPage({ pageId: "login.ftl", themeName: "wp-nexora", languageTag: "en" });
+        await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme", languageTag: "en" });
 
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in to your workspace");
-        expect(screen.getByRole("link", { name: "Continue with WhiteProvider" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     });
 
     it("WhiteProvider : affiche la marque corporate", async () => {
-        await renderPage({ pageId: "login.ftl", themeName: "wp-whiteprovider" });
+        await renderPage({ pageId: "login.ftl", themeName: "Whost-Theme" });
 
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Connexion à votre espace");
         expect(screen.getAllByText("WhiteProvider & Altys Systems").length).toBeGreaterThan(0);
-    });
-
-    it("thème générique : reprend le nom d'affichage du realm", async () => {
-        await renderPage({ pageId: "login.ftl", themeName: "wp-generic" });
-
-        expect(screen.getAllByText("Client Démo").length).toBeGreaterThan(0);
-        expect(document.title).toContain("Client Démo");
     });
 });
 

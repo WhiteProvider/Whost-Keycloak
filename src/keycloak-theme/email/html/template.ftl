@@ -1,72 +1,113 @@
 <#--
-  This file has been claimed for ownership from @keycloakify/email-native version 260007.0.0.
-  To relinquish ownership and restore this file to its original content, run the following command:
-
-  $ npx keycloakify own --path "email/html/template.ftl" --revert
+  Gabarit Whost inspiré du layout d'e-mail Brasserie Hoa.
+  Le contenu et les traductions de Keycloak sont fournis par les modèles appelants.
+  Les tables de présentation et les styles en ligne couvrent les clients de messagerie.
 -->
-<#--
-  Gabarit commun des e-mails WhiteProvider Identity : en-tête et pied de page
-  aux couleurs de la marque autour du contenu natif de Keycloak (inchangé).
-  Les couleurs et noms doivent rester alignés sur `src/themes/*.ts`
-  (vérifié par `src/test/emailTemplate.test.ts`).
-  Styles en ligne uniquement, aucune image ni ressource distante.
--->
-<#assign wpThemeName = xKeycloakify.themeName>
-<#if wpThemeName == "wp-nexora">
-    <#assign wpBrand = { "name": "NEXORA", "subtitle": "ERP", "primary": "#3730a3", "primaryForeground": "#ffffff", "websites": "", "support": "support@whiteprovider.pf" }>
-<#elseif wpThemeName == "wp-whiteprovider">
-    <#assign wpBrand = { "name": "WhiteProvider & Altys Systems", "subtitle": "", "primary": "#0a0a0b", "primaryForeground": "#ffffff", "websites": "www.whiteprovider.pf · www.altyssystems.net", "support": "support@whiteprovider.pf · support@altyssystems.net" }>
-<#else>
-    <#assign wpBrand = { "name": realmName!"", "subtitle": "", "primary": "#18181b", "primaryForeground": "#ffffff", "websites": "", "support": "" }>
-</#if>
-<#assign wpIsFrench = ((locale.language)!"fr") == "fr">
+<#assign whostBrand = "WhiteProvider & Altys Systems">
+<#assign whostLanguage = (locale.language)!"fr">
+<#assign whostIsFrench = whostLanguage == "fr">
 
-<#macro emailLayout>
+<#macro emailLayout title="" codeEmail=false>
 <!DOCTYPE html>
-<html<#if locale??> lang="${locale.language}"</#if>>
+<html lang="${whostLanguage}" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light">
+    <title>${title?has_content?then(title, whostBrand)}</title>
+    <!--[if mso]>
+    <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+    <![endif]-->
     <style>
-        .wp-content a { color: ${wpBrand.primary}; font-weight: 600; }
-        .wp-content p { margin: 0 0 16px; }
+        :root { color-scheme: light only; }
+        table { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
+        .whost-content p { margin: 0 0 16px; }
+        .whost-content a {
+            display: block; padding: 14px 20px; border-radius: 10px; background-color: #111111;
+            color: #FFFFFF; font-weight: bold; text-align: center; text-decoration: underline;
+            overflow-wrap: anywhere;
+        }
+        .whost-code-email p > b:only-child {
+            display: block; padding: 20px 12px; border: 1px solid #EADFC9; border-radius: 14px;
+            background-color: #F7F7F4; font-size: 30px; line-height: 38px; letter-spacing: 6px;
+            text-align: center;
+        }
+        @media only screen and (max-width: 620px) {
+            .whost-outer { padding: 16px 10px !important; }
+            .whost-pad { padding-left: 22px !important; padding-right: 22px !important; }
+            .whost-title { font-size: 25px !important; line-height: 32px !important; }
+            .whost-code { font-size: 26px !important; letter-spacing: 6px !important; }
+        }
     </style>
 </head>
-<body style="margin:0; padding:0; background-color:#f4f4f5; -webkit-text-size-adjust:100%;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f5;">
+<body style="margin:0; padding:0; width:100%; background-color:#F2F2EF; -webkit-text-size-adjust:100%;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F2F2EF" style="background-color:#F2F2EF;">
         <tr>
-            <td align="center" style="padding:32px 16px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+            <td align="center" class="whost-outer" style="padding:32px 12px;">
+                <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; margin:0 auto;">
                     <tr>
-                        <td style="padding:0 4px 16px; font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-                            <span style="display:inline-block; padding:6px 10px; border-radius:8px; background-color:${wpBrand.primary}; color:${wpBrand.primaryForeground}; font-size:15px; font-weight:700; letter-spacing:0.02em;">${wpBrand.name}</span>
-                            <#if wpBrand.subtitle?has_content>
-                                <span style="margin-left:8px; color:#52525b; font-size:13px;">${wpBrand.subtitle}</span>
-                            </#if>
+                        <td bgcolor="#FFFFFF" style="background-color:#FFFFFF; border:1px solid #E7E5DF; border-radius:16px; overflow:hidden;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+                                <tr>
+                                    <td height="6" bgcolor="#C8943F" style="height:6px; background-color:#C8943F; font-size:0; line-height:0;">&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td align="center" class="whost-pad" style="padding:32px 40px 4px; font-family:Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                                            <tr>
+                                                <td valign="middle" style="padding-right:12px; border-right:1px solid #E7E5DF;">
+                                                    <img src="${url.resourcesUrl}/img/whiteprovider/logo.png" alt="" width="54" height="32" style="display:block; border:0;">
+                                                </td>
+                                                <td valign="middle" style="padding-left:12px;">
+                                                    <img src="${url.resourcesUrl}/img/altys/logo.png" alt="" width="45" height="32" style="display:block; border:0;">
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <span style="display:block; color:#111111; padding-top:10px; font-size:15px; line-height:21px; font-weight:bold;">${whostBrand}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="whost-pad whost-content<#if codeEmail> whost-code-email</#if>" style="padding:28px 40px 32px; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:26px; color:#111111;">
+                                        <#if title?has_content>
+                                            <h1 class="whost-title" style="margin:0 0 20px; font-family:Arial, Helvetica, sans-serif; font-size:30px; line-height:38px; font-weight:bold; color:#111111;">${title}</h1>
+                                        </#if>
+                                        <#nested>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td bgcolor="#111111" class="whost-pad" style="padding:28px 40px; background-color:#111111; font-family:Arial, Helvetica, sans-serif;">
+                                        <p style="margin:0 0 12px; color:#FFFFFF; font-size:18px; line-height:22px; font-weight:bold;">${whostBrand}</p>
+                                        <p style="margin:0 0 16px; color:#E5E2D9; font-size:13px; line-height:20px;">
+                                            <a href="https://www.whiteprovider.pf/" style="color:#E5E2D9; text-decoration:underline;">whiteprovider.pf</a>
+                                            &nbsp;·&nbsp;
+                                            <a href="https://www.altyssystems.net/" style="color:#E5E2D9; text-decoration:underline;">altyssystems.net</a>
+                                        </p>
+                                        <p style="margin:0; padding-top:16px; border-top:1px solid #383630; color:#BDBDB7; font-size:12px; line-height:18px;">
+                                            <#if whostIsFrench>
+                                                Cet e-mail a été envoyé automatiquement. Nous ne vous demanderons jamais votre mot de passe par e-mail.
+                                            <#else>
+                                                This email was sent automatically. We will never ask for your password by email.
+                                            </#if>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
                     <tr>
-                        <td class="wp-content" style="padding:32px; background-color:#ffffff; border:1px solid #e4e4e7; border-top:4px solid ${wpBrand.primary}; border-radius:12px; font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:15px; line-height:24px; color:#18181b;">
-                            <#nested>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="padding:16px 4px 0; font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:18px; color:#71717a;">
-                            <#if wpIsFrench>
-                                Cet e-mail a été envoyé automatiquement<#if wpBrand.name?has_content> par ${wpBrand.name}</#if>. Merci de ne pas y répondre.<br>
-                                Nous ne vous demanderons jamais votre mot de passe par e-mail.
-                                <#if wpBrand.websites?has_content><br>Plus d'informations : ${wpBrand.websites}</#if>
-                                <#if wpBrand.support?has_content><br>Support : ${wpBrand.support}</#if>
-                            <#else>
-                                This email was sent automatically<#if wpBrand.name?has_content> by ${wpBrand.name}</#if>. Please do not reply.<br>
-                                We will never ask for your password by email.
-                                <#if wpBrand.websites?has_content><br>More information: ${wpBrand.websites}</#if>
-                                <#if wpBrand.support?has_content><br>Support: ${wpBrand.support}</#if>
-                            </#if>
+                        <td align="center" style="padding:20px 12px 0; color:#5E5A52; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:20px;">
+                            <a href="https://assistance.whost.app/" style="color:#111111; font-weight:bold; text-decoration:underline;"><#if whostIsFrench>Besoin d’aide ?<#else>Need help?</#if></a><br>
+                            <a href="mailto:support@whiteprovider.pf" style="color:#111111; text-decoration:underline;">support@whiteprovider.pf</a>
+                            &nbsp;·&nbsp;
+                            <a href="mailto:support@altyssystems.net" style="color:#111111; text-decoration:underline;">support@altyssystems.net</a>
                         </td>
                     </tr>
                 </table>
+                <!--[if mso]></td></tr></table><![endif]-->
             </td>
         </tr>
     </table>

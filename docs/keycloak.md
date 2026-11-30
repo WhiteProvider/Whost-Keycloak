@@ -10,8 +10,7 @@ ls -la dist_keycloak/*.jar
 1. `tsc` + `vite build` produisent `dist/` ;
 2. `keycloakify build` génère les templates FreeMarker et empaquette le JAR avec Maven (Java ≥ 17).
 
-Le JAR contient, pour chaque thème (`wp-generic`, `wp-nexora`, `wp-whiteprovider`), les types `login`,
-`account` et `email`.
+Le JAR contient `Whost-Theme` pour les types `login`, `account` et `email`.
 
 Fichier produit (vérifié) : `dist_keycloak/whiteprovider-identity-theme.jar`. Son nom vient de
 `keycloakVersionTargets` dans `vite.config.ts` :
@@ -28,22 +27,17 @@ Installation (faite par l'image Docker) : JAR dans `/opt/keycloak/providers/`, p
 
 ## Activation dans un realm
 
-Console d'administration (`https://auth.example.test/admin/`) → sélectionner le realm :
+Dans la console d’administration, sélectionner le realm à personnaliser.
 
-1. **Realm settings → Themes → Login theme** :
+1. Ouvrir **Realm settings → Themes** et sélectionner `Whost-Theme` dans **Login theme**,
+   **Account theme** et **Email theme**.
+2. Dans **Realm settings → Localization**, activer l’internationalisation, autoriser `fr` et `en`
+   et sélectionner `fr` comme langue par défaut si nécessaire.
+3. Enregistrer et tester en navigation privée.
 
-    | Realm                        | Thème                                                      |
-    | ---------------------------- | ---------------------------------------------------------- |
-    | `nexora`                     | `wp-nexora`                                                |
-    | `whiteprovider-altyssystems` | `wp-whiteprovider`                                         |
-    | autres realms clients        | `wp-generic`                                               |
-    | `master`                     | `wp-whiteprovider` (connexion uniquement, voir ci-dessous) |
-
-2. **Realm settings → Themes → Account theme** et **Email theme** : même nom de thème que la connexion
-   (ex. `wp-nexora` pour `nexora`).
-3. **Realm settings → Localization** : _Internationalization_ activé, _Supported locales_ `fr` et `en`,
-   _Default locale_ `fr`. Sans internationalisation, Keycloak sert la page en anglais.
-4. Enregistrer, puis tester en navigation privée.
+Le nouveau JAR enregistre le thème sous `Whost-Theme`. Lors d’une mise à jour, modifier les trois
+sélections de chaque realm qui utilisait un ancien nom. Dans `master`, suivre le réglage de
+connexion ci-dessous.
 
 ### Pages d'erreur hors realm (`master`)
 
@@ -52,7 +46,7 @@ connexion du realm. Hors realm (adresse inconnue comme `/resources/…`, realm i
 connexion à la console d'administration, Keycloak utilise le thème du realm **`master`** : sans réglage,
 c'est le design Keycloak (« We are sorry… Page not found »).
 
-Dans `master` : _Realm settings → Themes → Login theme_ = `wp-whiteprovider`, puis _Localization_ :
+Dans `master` : _Realm settings → Themes → Login theme_ = `Whost-Theme`, puis _Localization_ :
 _Internationalization_ activé, `fr` et `en`, défaut `fr`. Ne pas changer l'Account ni l'Email theme de
 `master`. La console d'administration elle-même garde le design Keycloak (thème Admin non fourni).
 Testé localement : connexion administrateur fonctionnelle. Retour arrière : Login theme = `keycloak`. En
@@ -62,7 +56,7 @@ dernier recours, si la connexion à `master` devenait impossible :
 ### Realm unique et Organizations
 
 Tout peut tenir dans `whiteprovider-altyssystems` avec les _Organizations_ de Keycloak : le thème se
-choisit **par realm** (pas par organisation), donc `wp-whiteprovider` (logos WhiteProvider et Altys Systems)
+choisit **par realm** (pas par organisation), donc `Whost-Theme` (logos WhiteProvider et Altys Systems)
 s'applique à tous les utilisateurs. Les écrans liés aux organisations restent natifs et habillés : choix de
 l'organisation à la connexion (rendu de secours), section « Organisations » de l'espace compte et e-mail
 d'invitation. Le champ _Display name_ du realm n'est pas affiché par ce thème (nom défini dans
@@ -79,18 +73,19 @@ Fork Keycloakify de l'espace compte officiel (« Single-Page », PatternFly 5), 
 inférieure est utilisée pour ne jamais appeler d'API absente du serveur. Authentification par `oidc-spa`
 (client `account-console`, PKCE, DPoP en mode `auto`). Toutes les fonctions natives sont conservées
 (informations personnelles, mot de passe, OTP, passkeys, sessions, comptes liés, applications).
-Le thème adapte l'en-tête, la navigation, le profil et les composants de l'espace compte à chaque marque,
+Le thème adapte l'en-tête, la navigation, le profil et les composants de l'espace compte à l’identité Whost,
 sur ordinateur et mobile, en modes clair et sombre (`src/account-branding/`).
 Les polices, icônes et logos sont servis par Keycloak depuis le JAR. Le menu affiche les initiales du compte.
 L'espace compte n'affiche que les types d'identifiants proposés par les flux du realm (ex. passkeys).
 
 ### E-mails (`Email theme`)
 
-Modèles natifs FreeMarker (`@keycloakify/email-native`), contenu et traductions Keycloak inchangés ; seul le
-gabarit commun `email/html/template.ftl` ajoute un en-tête et un pied de page aux couleurs de la marque.
-Aucune image ni ressource distante (pas de pixel de suivi, rendu correct si les images sont bloquées).
-Le thème hérite de `base` : un modèle ajouté par une version plus récente de Keycloak reste envoyé.
-Les e-mails ne partent que si le SMTP du realm est configuré (_Realm settings → Email_).
+Les modèles FreeMarker conservent le texte, les traductions et les liens d’action de Keycloak.
+Le gabarit HTML Whost reprend la mise en page transactionnelle de Brasserie Hoa avec un liseré doré,
+un pied de page sombre et un encadré pour les codes. Keycloak sert les mêmes logos
+WhiteProvider et Altys Systems que l’écran de connexion. Les versions texte restent disponibles.
+Le thème hérite de `base` pour les modèles fournis par Keycloak. Configurer le serveur SMTP du
+realm dans **Realm settings → Email**.
 
 ### Console d'administration (`Admin theme`)
 
@@ -143,19 +138,15 @@ Une CSP plus stricte ajoutée au realm doit autoriser `https://challenges.cloudf
 Testé localement avec les clés de test Cloudflare (`e2e/turnstile.spec.ts`) : widget dans le formulaire,
 connexion, refus sans jeton, refus par Siteverify, inscription, realm sans Turnstile inchangé.
 
-## Exemple de fédération NEXORA → WhiteProvider
+## Exemple de fédération vers WhiteProvider
 
-- Dans le realm `nexora`, le fournisseur d'identité d'alias **`whiteprovider`** pointe vers le realm
-  `whiteprovider-altyssystems`, client OIDC confidentiel **`e2e-nexora-broker`** dans la configuration de test.
-- Le thème NEXORA affiche « Continuer avec WhiteProvider » **uniquement** si Keycloak fournit ce
-  fournisseur dans `social.providers`. L'URL du bouton est celle de Keycloak
-  (`/realms/nexora/broker/whiteprovider/login?…`) : aucun flux OAuth n'est codé dans le thème, et le secret
-  du client reste dans Keycloak.
-- Parcours testé localement de bout en bout (realms de test `e2e/realms/`, configurations de démonstration).
+Dans le realm de test `workspace-e2e`, le fournisseur d’identité `whiteprovider` pointe vers
+`whiteprovider-altyssystems` avec le client OIDC `e2e-workspace-broker`. `Whost-Theme` affiche
+le nom et le lien de connexion fournis par Keycloak.
 
 ### Liaison de comptes
 
-Le thème n'associe jamais de compte automatiquement : c'est le flux _First broker login_ du realm `nexora`
+Le thème n'associe jamais de compte automatiquement : c'est le flux _First broker login_ du realm qui héberge le fournisseur
 qui décide. Recommandations (à vérifier, **sans modifier la fédération existante** si elle est conforme) :
 
 - pas d'étape _Automatically set existing user_ ;
@@ -323,9 +314,9 @@ Testé localement : lecture des utilisateurs autorisée, liste des clients et re
 
 À faire sur l'instance réelle (non automatisables sans accès à la production) :
 
-- [ ] Connexion identifiant / mot de passe sur `nexora` et `whiteprovider-altyssystems`.
+- [ ] Connexion avec identifiant et mot de passe dans le realm ciblé.
 - [ ] Erreur « identifiant ou mot de passe invalide » affichée sous les champs.
-- [ ] « Continuer avec WhiteProvider » depuis NEXORA, retour vers l'application avec la session ouverte.
+- [ ] Connexion via WhiteProvider, puis retour vers l’application avec la session ouverte.
 - [ ] Premier passage fédéré d'un compte existant : écran de revue / liaison, jamais d'association silencieuse.
 - [ ] Mot de passe oublié : e-mail reçu aux couleurs de la marque, lien, page de nouveau mot de passe.
 - [ ] Espace compte (`/realms/<realm>/account`) : logo, couleurs, modification du profil, page « Connexion ».
