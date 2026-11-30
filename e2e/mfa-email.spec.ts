@@ -153,12 +153,14 @@ test.describe("passkeys (authentificateur virtuel Chromium)", () => {
 
         await page.context().clearCookies();
         const mailsBefore = smtp.countTo("paul@whiteprovider.test");
-        await startLogin(page, { realm: REALM });
-        // L'autoremplissage (mediation « conditional ») peut avoir déjà utilisé la passkey : le clic est alors inutile.
-        await page
-            .getByRole("button", { name: "Se connecter avec une clé d'accès" })
-            .click({ timeout: 3_000 })
-            .catch(() => undefined);
+        // Chromium peut terminer la connexion automatiquement avant l'affichage du formulaire.
+        await startLogin(page, { realm: REALM, waitForLoginPage: false });
+        const passkey = page.getByRole("button", { name: "Se connecter avec une clé d'accès" });
+        const callback = page.getByText("callback", { exact: true });
+        await expect(passkey.or(callback).first()).toBeVisible();
+        if (await passkey.isVisible()) {
+            await passkey.click({ timeout: 3_000 }).catch(() => undefined);
+        }
 
         await expectRedirectedWithCode(page);
         expect(smtp.countTo("paul@whiteprovider.test")).toBe(mailsBefore);

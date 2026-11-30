@@ -24,8 +24,11 @@ export function withAppServer() {
 }
 
 /** Démarre un flux OIDC Authorization Code + PKCE, comme le ferait l'application cliente. */
-export async function startLogin(page: Page, options: { realm?: string; locale?: string } = {}) {
-    const { realm = "workspace-e2e", locale } = options;
+export async function startLogin(
+    page: Page,
+    options: { realm?: string; locale?: string; waitForLoginPage?: boolean } = {}
+) {
+    const { realm = "workspace-e2e", locale, waitForLoginPage = true } = options;
     const verifier = randomBytes(32).toString("base64url");
     const challenge = createHash("sha256").update(verifier).digest("base64url");
     const params = new URLSearchParams({
@@ -42,7 +45,9 @@ export async function startLogin(page: Page, options: { realm?: string; locale?:
     }
 
     await page.goto(`/realms/${realm}/protocol/openid-connect/auth?${params.toString()}`);
-    await expect(page.locator("h1")).toBeVisible();
+    if (waitForLoginPage) {
+        await expect(page.locator("h1")).toBeVisible();
+    }
 }
 
 export async function expectRedirectedWithCode(page: Page) {
