@@ -1,85 +1,90 @@
 # Whost-Keycloak
 
-Thèmes Keycloak (connexion, espace compte, e-mails) pour toutes les applications hébergées par
-**WhiteProvider / Altys Systems**. React 18 (imposé par l'espace compte
-Keycloakify), TypeScript strict, [Keycloakify](https://docs.keycloakify.dev) 11,
-Tailwind CSS 4, Lucide, Vite 7, Docker, GitHub Actions, GHCR.
+Whost-Keycloak regroupe trois thèmes de **connexion, d’espace compte et d’e-mails** dans un seul JAR
+Keycloak. L’image Docker ajoute deux extensions facultatives pour le code de vérification par e-mail
+et la protection anti-robots avec Cloudflare Turnstile. Le projet cible **Keycloak 26.8.2**.
 
-| NEXORA — clair                                           | NEXORA — sombre                                            |
-| -------------------------------------------------------- | ---------------------------------------------------------- |
-| ![NEXORA, mode clair](docs/screenshots/nexora-clair.png) | ![NEXORA, mode sombre](docs/screenshots/nexora-sombre.png) |
+| Thème              | Identité                                             |
+| ------------------ | ---------------------------------------------------- |
+| `wp-nexora`        | NEXORA ERP                                           |
+| `wp-whiteprovider` | WhiteProvider et Altys Systems                       |
+| `wp-generic`       | Thème neutre qui reprend le nom d’affichage du realm |
 
-| WhiteProvider — mise en page « split »                     | NEXORA — mobile                                      |
-| ---------------------------------------------------------- | ---------------------------------------------------- |
-| ![WhiteProvider](docs/screenshots/whiteprovider-clair.png) | ![NEXORA mobile](docs/screenshots/nexora-mobile.png) |
+Les interfaces sont disponibles en français et en anglais, avec les modes clair, sombre et système.
+Keycloak gère les sessions, les mots de passe, la fédération d’identité et les clés d’accès.
 
-| NEXORA — espace compte                                              | NEXORA — e-mail de réinitialisation                                   |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ![NEXORA, espace compte](docs/screenshots/nexora-espace-compte.png) | ![NEXORA, e-mail](docs/screenshots/nexora-email-reinitialisation.png) |
+## Aperçu
 
-NEXORA — inscription (Keycloak 26.1.5 réel) : [docs/screenshots/nexora-inscription.png](docs/screenshots/nexora-inscription.png)
+| Connexion NEXORA                                       | Connexion WhiteProvider                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------- |
+| ![Connexion NEXORA](docs/screenshots/nexora-clair.png) | ![Connexion WhiteProvider](docs/screenshots/whiteprovider-clair.png) |
 
-Le projet **personnalise uniquement les interfaces**. Sessions, jetons OAuth/OIDC, validation des mots de passe,
-MFA, clés d'accès, récupération de compte, autorisations et fédération restent entièrement gérés par Keycloak.
-Aucune donnée (base, realms, utilisateurs, fédération) n'est modifiée par ce dépôt.
+| Espace compte NEXORA                                                      | E-mail de réinitialisation NEXORA                                                 |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ![Profil dans l’espace compte](docs/screenshots/nexora-espace-compte.png) | ![E-mail de réinitialisation](docs/screenshots/nexora-email-reinitialisation.png) |
 
-L’image prend en charge PostgreSQL et MariaDB. Voir la [configuration de la base](docs/coolify.md#base-de-données).
-
-## Thèmes
-
-Un seul JAR contient trois thèmes, chacun avec les types **Login**, **Account** et **Email** ; chaque realm
-choisit le sien dans la console d'administration (_Realm settings → Themes_). Pas de thème **Admin** pour
-l'instant (voir [docs/keycloak.md](docs/keycloak.md#console-dadministration-admin-theme)).
-
-| Thème Keycloak     | Realm prévu                  | Identité                                                          |
-| ------------------ | ---------------------------- | ----------------------------------------------------------------- |
-| `wp-nexora`        | `nexora`                     | NEXORA ERP, premium minimaliste, « Continuer avec WhiteProvider » |
-| `wp-whiteprovider` | `whiteprovider-altyssystems` | WhiteProvider / Altys Systems, corporate                          |
-| `wp-generic`       | tout autre realm             | Neutre, nom d'affichage du realm                                  |
-
-Le rendu dépend du thème choisi (`kcContext.themeName`), jamais du nom du realm.
+Voir aussi les aperçus en [mode sombre](docs/screenshots/nexora-sombre.png), sur
+[mobile](docs/screenshots/nexora-mobile.png) et à l’[inscription](docs/screenshots/nexora-inscription.png).
 
 ## Démarrage rapide
 
-Prérequis : Node.js ≥ 20.19 (22 recommandé). Pour compiler le JAR : Java ≥ 17 et Maven ≥ 3.6.
+Utiliser Node.js 22, la version employée par la CI.
 
 ```bash
+git clone https://github.com/WhiteProvider/Whost-Keycloak.git
+cd Whost-Keycloak
 npm ci
-npm run dev                    # aperçu local : http://localhost:5173 (thème, page, scénario, langue)
-npm run storybook              # catalogue des composants et des pages : http://localhost:6006
+npm run dev
 ```
 
-## Commandes
+Ouvrir <http://localhost:5173> pour prévisualiser les écrans avec des données de démonstration.
+`npm run storybook` lance le catalogue des composants sur <http://localhost:6006>.
 
-| Commande                                           | Rôle                                                                         |
-| -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                                      | Aperçu local avec contextes Keycloak simulés                                 |
-| `npm run storybook`                                | Storybook (marque, langue, apparence, addon accessibilité)                   |
-| `npm run typecheck`                                | TypeScript strict (application + configuration + e2e)                        |
-| `npm run lint` / `npm run format`                  | ESLint / Prettier                                                            |
-| `npm test`                                         | Tests Vitest (contrats Keycloak, pages, i18n, axe-core)                      |
-| `npm run build`                                    | `tsc` + `vite build`                                                         |
-| `npm run build-keycloak-theme`                     | Build complet + JAR de thèmes dans `dist_keycloak/`                          |
-| `npm run e2e:keycloak`                             | Keycloak 26.8.2 jetable sur http://localhost:8089 (realms de test)           |
-| `mvn -f keycloak-extensions/<nom>/pom.xml package` | Extensions Keycloak (`turnstile`, `email-code`), requises par `e2e:keycloak` |
-| `npm run test:e2e`                                 | Playwright (bureau + mobile) contre ce Keycloak                              |
+## Installer les thèmes
 
-Toujours utiliser `npm run build-keycloak-theme` : `keycloakify build` seul réutilise un `dist/` existant.
+Avec Java 21 et Maven, compiler le JAR depuis la racine du projet.
 
-## Documentation
+```bash
+npm run build-keycloak-theme
+```
 
-| Document                                         | Contenu                                                                               |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| [docs/architecture.md](docs/architecture.md)     | Structure, multi-thèmes, pages, ajout d'un thème ou d'un client, développement, tests |
-| [docs/design-system.md](docs/design-system.md)   | Jetons, composants, états, modes clair/sombre, responsive, accessibilité              |
-| [docs/keycloak.md](docs/keycloak.md)             | Compilation, activation par realm, langues, fédération, MFA e-mail, passkeys, API     |
-| [docs/coolify.md](docs/coolify.md)               | Déploiement de l'image dans le service Coolify existant                               |
-| [docs/github-actions.md](docs/github-actions.md) | CI, publication GHCR `ghcr.io/OWNER/whiteprovider-identity:VERSION`                   |
-| [docs/security.md](docs/security.md)             | Exigences de sécurité et leur mise en œuvre                                           |
-| [docs/rollback.md](docs/rollback.md)             | Sauvegardes, retour arrière, risques de migration du schéma                           |
+Installer `dist_keycloak/whiteprovider-identity-theme.jar` dans le dossier `providers/` de Keycloak,
+puis reconstruire et redémarrer le serveur. Dans la console, ouvrir **Realm settings → Themes** pour
+choisir le thème de connexion, de compte et d’e-mails. [Guide Keycloak](docs/keycloak.md)
 
-## Déploiement
+## Validation de bout en bout
 
-La [CI](docs/github-actions.md) construit l’image à la publication d’une release. Le [guide Coolify](docs/coolify.md)
-décrit les variables de déploiement et le montage du certificat de base. Le [guide de mise à niveau](docs/keycloak.md#montée-de-version-de-keycloak)
-décrit les vérifications à effectuer avant de changer de version de Keycloak.
+Une fois les dépendances npm installées, compiler les JAR et démarrer l’instance Keycloak de test.
+
+```bash
+npm run build-keycloak-theme
+mvn -B -f keycloak-extensions/turnstile/pom.xml package
+mvn -B -f keycloak-extensions/email-code/pom.xml package
+npx playwright install chromium
+npm run e2e:keycloak
+```
+
+Quand Keycloak répond sur <http://localhost:8089>, exécuter `npm run test:e2e` dans un second terminal.
+Sur Linux, ajouter `--with-deps` à la commande d’installation de Chromium si les bibliothèques système
+manquent.
+
+Pour les vérifications rapides, lancer `npm run typecheck`, `npm run lint` et `npm test`.
+
+## Déploiement Docker et Coolify
+
+L’image Docker intègre Keycloak, le JAR des thèmes et les deux extensions. Elle prend en charge
+PostgreSQL et MariaDB. GitHub Actions construit l’image à chaque pull request et à chaque push sur
+`main`. La publication sur GHCR se déclenche à la publication d’une release GitHub.
+
+Pour déployer, renseigner l’image et les paramètres de la base dans Coolify. Umami est facultatif et
+s’active avec `WP_UMAMI_SCRIPT_URL` et `WP_UMAMI_WEBSITE_ID`.
+
+- [Déploiement Coolify, connexion à la base et Umami](docs/coolify.md)
+- [CI et publication de l’image sur GHCR](docs/github-actions.md)
+- [Sauvegarde et retour arrière](docs/rollback.md)
+
+## Documentation technique
+
+- [Architecture et ajout d’un thème](docs/architecture.md)
+- [Composants et design system](docs/design-system.md)
+- [Authentification, données et sécurité](docs/security.md)
