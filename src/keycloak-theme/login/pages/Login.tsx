@@ -1,5 +1,5 @@
 import { useScript } from "keycloakify/login/pages/Login.useScript";
-import { Checkbox, FormField, PasswordField, PrimaryButton, SecondaryButton, TextLink } from "@/components";
+import { FormField, PasswordField, PrimaryButton, SecondaryButton, TextLink } from "@/components";
 import { FingerprintIcon } from "@/components/icons";
 import { useSubmitGuard } from "@/lib/useSubmitGuard";
 import Template from "../Template";
@@ -12,7 +12,7 @@ import { SocialProviders } from "./SocialProviders";
  * et clés d'accès (WebAuthn conditionnel) si activées dans le flux.
  *
  * Contrat Keycloak conservé : POST vers `url.loginAction` avec `username`,
- * `password`, `rememberMe`, `credentialId` ; liens fournis par le serveur.
+ * `password`, `credentialId` ; liens fournis par le serveur.
  */
 export default function Login(props: PageProps<"login.ftl">) {
     const { kcContext, i18n } = props;
@@ -107,15 +107,6 @@ export default function Login(props: PageProps<"login.ftl">) {
                             ) : undefined
                         }
                     />
-
-                    {realm.rememberMe && !usernameHidden && (
-                        <Checkbox
-                            id="rememberMe"
-                            name="rememberMe"
-                            label={msg("rememberMe")}
-                            defaultChecked={!!login.rememberMe}
-                        />
-                    )}
 
                     <input
                         type="hidden"

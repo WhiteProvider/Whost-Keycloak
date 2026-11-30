@@ -16,6 +16,8 @@
     "defaultLocale": "fr",
     "resetPasswordAllowed": true,
     "rememberMe": true,
+    "ssoSessionIdleTimeoutRememberMe": 7776000,
+    "ssoSessionMaxLifespanRememberMe": 315360000,
     "loginWithEmailAllowed": true,
     "registrationAllowed": true,
     "users": [

@@ -227,16 +227,29 @@ de la boîte mail) : il sert de minimum pour tous, les comptes sensibles gardent
 Une connexion par mot de passe d'un compte qui a une passkey demande toujours un second facteur (code e-mail
 si ni OTP ni clé de sécurité).
 
-### Se souvenir de moi (30 jours)
+### Connexion persistante
 
-1. _Realm settings → Sessions_ : _SSO Session Idle Remember Me_ = 30 jours, _SSO Session Max Remember Me_
-   = 30 jours.
-2. _Realm settings → Login_ : _Remember me_ activé (case « Se souvenir de moi » sur la page de connexion).
+Déployer l'image contenant `whiteprovider-browser-session.jar` et le thème mis à jour. Pour chaque realm
+qui utilise `Whost-Theme`, effectuer les réglages suivants une fois dans la console d'administration.
 
-Case cochée : la session (cookie `KEYCLOAK_IDENTITY`) dure 30 jours, même après fermeture du navigateur ;
-non cochée : elle se termine avec le navigateur et suit les durées normales du realm. La déconnexion et la
-révocation des sessions (_Sessions_, espace compte) restent possibles. Le cookie ne concerne que
-l'appareil : sur un poste partagé, ne pas cocher.
+1. Dans _Realm settings → Login_, activer _Remember me_. Keycloak utilise ce réglage pour le cookie
+   persistant. Le thème retire la case « Se souvenir de moi » de l'écran de connexion.
+2. Dans _Realm settings → Sessions_, régler _SSO Session Idle Remember Me_ sur **90 jours**
+   (`7776000` secondes) et _SSO Session Max Remember Me_ sur **3 650 jours** (`315360000` secondes).
+   Keycloak exige une durée maximale pour la session. Un maximum de 3 650 jours laisse le délai
+   d'inactivité de 90 jours s'appliquer en usage courant. Garder les valeurs SSO standard au plus
+   à ces durées, car Keycloak applique la plus grande valeur de chaque paire aux sessions persistantes.
+3. Dans _Authentication → Required actions_, choisir _Register_ et ajouter
+   _Persistent Browser Session (WhiteProvider)_. Garder _Enabled_ activé et _Default action_ désactivé.
+   Le fournisseur applique la persistance automatiquement après l'authentification, sans écran supplémentaire.
+
+Les 90 jours repartent à chaque utilisation de la session SSO ou renouvellement de jeton accepté par
+Keycloak. Lors d'une nouvelle autorisation SSO dans le navigateur, Keycloak réémet aussi le cookie.
+Le navigateur peut plafonner la durée du cookie à partir de sa dernière émission.
+
+La déconnexion ou la révocation dans _Sessions_ ferme la session. Supprimer les cookies coupe l'accès
+automatique dans le navigateur. Une application avec sa propre expiration peut demander une nouvelle
+autorisation et réutiliser la session Keycloak tant qu'elle est valide.
 
 ### Mot de passe oublié
 
@@ -323,7 +336,7 @@ Testé localement : lecture des utilisateurs autorisée, liste des clients et re
 - [ ] OTP et WebAuthn pour un compte qui les utilise déjà.
 - [ ] Code par e-mail pour un compte sans OTP ; renvoi du code ; compte OTP sans proposition d'e-mail.
 - [ ] Passkey : enregistrement depuis l'espace compte, connexion sans mot de passe ni second facteur.
-- [ ] « Se souvenir de moi » : session conservée après fermeture du navigateur.
+- [ ] Session persistante : accès direct à l'espace compte à la réouverture et cookie renouvelé par le SSO.
 - [ ] Client d'API : jeton `client_credentials`, appel autorisé, appel hors rôles refusé (403).
 - [ ] Mot de passe oublié : lien reçu, mot de passe trop court refusé, alerte « mot de passe modifié » reçue.
 - [ ] Un mot de passe faux n'envoie pas d'e-mail.

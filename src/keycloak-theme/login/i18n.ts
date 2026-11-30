@@ -21,6 +21,15 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             brandWelcomeTitle: "L'infrastructure de confiance de vos applications.",
             brandWelcomeDescription:
                 "Hébergement, identité et services managés par WhiteProvider et Altys Systems. Un seul compte pour l'ensemble de vos outils.",
+            brandOneAccountTitle: "Un compte pour tous vos outils.",
+            brandOneAccountDescription:
+                "Connectez-vous avec votre compte WhiteProvider et Altys Systems pour accéder à vos applications professionnelles.",
+            brandHostingTitle: "De l’hébergement à la connexion.",
+            brandHostingDescription:
+                "WhiteProvider et Altys Systems réunissent l’hébergement, l’identité et les services managés de vos applications.",
+            brandSharedSignInTitle: "Deux équipes, un même accès.",
+            brandSharedSignInDescription:
+                "WhiteProvider et Altys Systems partagent un espace de connexion pour les outils que vous utilisez au quotidien.",
             brandFeaturedIdpLabel: "Continuer avec l'authentification unique",
 
             wpSkipToContent: "Aller au contenu principal",
@@ -129,6 +138,15 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             brandWelcomeTitle: "The trusted infrastructure behind your applications.",
             brandWelcomeDescription:
                 "Hosting, identity and managed services by WhiteProvider and Altys Systems. One account for all your tools.",
+            brandOneAccountTitle: "One account for all your tools.",
+            brandOneAccountDescription:
+                "Sign in with your WhiteProvider and Altys Systems account to access your work apps.",
+            brandHostingTitle: "From hosting to sign-in.",
+            brandHostingDescription:
+                "WhiteProvider and Altys Systems bring together hosting, identity and managed services for your applications.",
+            brandSharedSignInTitle: "One sign-in for both teams.",
+            brandSharedSignInDescription:
+                "WhiteProvider and Altys Systems share a sign-in for the tools you use every day.",
             brandFeaturedIdpLabel: "Continue with single sign-on",
 
             wpSkipToContent: "Skip to main content",

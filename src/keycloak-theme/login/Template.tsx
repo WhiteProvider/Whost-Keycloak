@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { TemplateProps } from "keycloakify/login/TemplateProps";
 import { useInitialize } from "keycloakify/login/Template.useInitialize";
 import {
@@ -18,6 +18,13 @@ import { cn } from "@/lib/cn";
 import { footerGroups } from "./brandLinks";
 import type { I18n } from "./i18n";
 import type { KcContext } from "./KcContext";
+
+const welcomeMessages = [
+    { title: "brandWelcomeTitle", description: "brandWelcomeDescription" },
+    { title: "brandOneAccountTitle", description: "brandOneAccountDescription" },
+    { title: "brandHostingTitle", description: "brandHostingDescription" },
+    { title: "brandSharedSignInTitle", description: "brandSharedSignInDescription" }
+] as const;
 
 export type ThemeTemplateProps = TemplateProps<KcContext, I18n> & {
     /** Sous-titre sous le titre de la carte. */
@@ -62,6 +69,9 @@ export default function Template(props: ThemeTemplateProps) {
     const { msg, msgStr, currentLanguage, enabledLanguages } = i18n;
     const { auth, url, message, isAppInitiatedAction } = kcContext;
     const { brand, productName, colorScheme } = useBrand();
+    const [welcomeMessage] = useState(
+        () => welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)]
+    );
 
     useEffect(() => {
         document.title = documentTitle ?? msgStr("loginTitle", productName);
@@ -89,7 +99,7 @@ export default function Template(props: ThemeTemplateProps) {
                     partner={brand.partnerLogo}
                 />
             }
-            aside={{ title: msgStr("brandWelcomeTitle"), description: msgStr("brandWelcomeDescription") }}
+            aside={{ title: msgStr(welcomeMessage.title), description: msgStr(welcomeMessage.description) }}
             toolbar={
                 <>
                     <LanguageSwitcher

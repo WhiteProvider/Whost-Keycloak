@@ -17,8 +17,8 @@
     "loginWithEmailAllowed": true,
     "registrationAllowed": false,
     "rememberMe": true,
-    "ssoSessionIdleTimeoutRememberMe": 2592000,
-    "ssoSessionMaxLifespanRememberMe": 2592000,
+    "ssoSessionIdleTimeoutRememberMe": 7776000,
+    "ssoSessionMaxLifespanRememberMe": 315360000,
     "webAuthnPolicyPasswordlessPasskeysEnabled": true,
     "browserFlow": "wp-browser-2fa",
     "authenticatorConfig": [

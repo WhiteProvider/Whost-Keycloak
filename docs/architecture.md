@@ -25,8 +25,8 @@ Choisir `Whost-Theme` dans les réglages du realm.
 
 ## Extensions Keycloak
 
-Seul code serveur du projet : deux extensions Java 17 (Maven) dans `keycloak-extensions/`, copiées dans
-l'image et chargées par `e2e/start-keycloak.sh`.
+Les extensions Java 17 dans `keycloak-extensions/` sont copiées dans l'image et chargées par
+`e2e/start-keycloak.sh`.
 
 **Code par e-mail** (`keycloak-extensions/email-code`, JAR `whiteprovider-email-code.jar`) : étape de flux
 _Email Code Form (WhiteProvider)_, second facteur par défaut des comptes sans OTP ni clé de sécurité. Elle
@@ -40,6 +40,10 @@ du formulaire d'inscription : il transmet la clé de site au thème (`kcContext.
 affiche le widget (`src/keycloak-theme/login/Turnstile.tsx`), puis vérifie le jeton reçu auprès de
 Cloudflare avant de laisser Keycloak poursuivre. Activation par flux d'authentification, détails dans
 [keycloak.md](keycloak.md#cloudflare-turnstile-connexion-et-inscription).
+
+**Session navigateur** (`keycloak-extensions/browser-session`, JAR `whiteprovider-browser-session.jar`) :
+active le cookie de session persistant de Keycloak après l'authentification. Les durées et l'activation
+se règlent dans [chaque realm](keycloak.md#connexion-persistante).
 
 ## Arborescence
 

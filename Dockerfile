@@ -16,7 +16,7 @@
 #   1. deps            dépendances Node (npm ci, verrouillées par package-lock.json)
 #   2. frontend        typecheck + build Vite
 #   3. theme           génération du JAR de thèmes (Keycloakify + Maven)
-#                      et des extensions (keycloak-extensions/turnstile, keycloak-extensions/email-code)
+#                      et des extensions Keycloak
 #   4. keycloak-build  image Keycloak + JAR dans /opt/keycloak/providers + kc.sh build
 #   5. runtime         image finale optimisée, démarrage en mode production
 
@@ -63,6 +63,10 @@ RUN --mount=type=cache,target=/root/.m2 \
 RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q -f keycloak-extensions/email-code/pom.xml package \
     && ls -1 keycloak-extensions/email-code/target/whiteprovider-email-code.jar
+# Extension de session persistante dans le navigateur.
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -q -f keycloak-extensions/browser-session/pom.xml package \
+    && ls -1 keycloak-extensions/browser-session/target/whiteprovider-browser-session.jar
 
 # ---------------------------------------------------------------------------
 # 4. Image Keycloak : providers + build optimisé
@@ -84,6 +88,7 @@ COPY --from=theme --chown=keycloak:keycloak --chmod=644 \
     /app/dist_keycloak/*.jar \
     /app/keycloak-extensions/turnstile/target/whiteprovider-turnstile.jar \
     /app/keycloak-extensions/email-code/target/whiteprovider-email-code.jar \
+    /app/keycloak-extensions/browser-session/target/whiteprovider-browser-session.jar \
     /opt/keycloak/providers/
 
 RUN /opt/keycloak/bin/kc.sh build \

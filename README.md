@@ -5,8 +5,8 @@ avec l’identité WhiteProvider et Altys Systems. Le thème propose le françai
 avec les modes clair, sombre et système. Les e-mails reprennent la mise en page transactionnelle
 de Brasserie Hoa avec les logos WhiteProvider et Altys Systems.
 
-L’image Docker intègre aussi deux extensions facultatives pour le code de connexion par e-mail
-et la protection anti-robots avec Cloudflare Turnstile.
+L’image Docker intègre aussi le code de connexion par e-mail, la protection anti-robots avec Cloudflare
+Turnstile et la [connexion persistante avec 90 jours d’inactivité](docs/keycloak.md#connexion-persistante).
 
 ## Aperçu
 
@@ -48,6 +48,7 @@ Une fois les dépendances npm installées, compiler les JAR et démarrer l’ins
 npm run build-keycloak-theme
 mvn -B -f keycloak-extensions/turnstile/pom.xml package
 mvn -B -f keycloak-extensions/email-code/pom.xml package
+mvn -B -f keycloak-extensions/browser-session/pom.xml package
 npx playwright install chromium
 npm run e2e:keycloak
 ```
@@ -60,7 +61,7 @@ Pour les vérifications rapides, lancer `npm run typecheck`, `npm run lint` et `
 
 ## Déploiement Docker et Coolify
 
-L’image Docker intègre Keycloak, le JAR du thème et les deux extensions. Elle prend en charge
+L’image Docker intègre Keycloak, le JAR du thème et les extensions. Elle prend en charge
 PostgreSQL et MariaDB. GitHub Actions construit l’image à chaque pull request et à chaque push sur
 `main`. La publication sur GHCR se déclenche à la publication d’une release GitHub.
 

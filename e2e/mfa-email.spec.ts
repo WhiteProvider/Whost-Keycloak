@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+    expectPersistentBrowserSession,
     expectRedirectedWithCode,
-    KEYCLOAK_ORIGIN,
+    openAccount,
     startLogin,
     submitPassword,
     totp,
@@ -12,7 +13,7 @@ import { mimePart, withSmtpSink, type CapturedMail } from "./smtp";
 
 /**
  * Double authentification par code e-mail (extension `keycloak-extensions/email-code`), passkeys,
- * « Se souvenir de moi » et API d'administration, contre un vrai Keycloak
+ * session navigateur et API d'administration, contre un vrai Keycloak
  * (realms `e2e/realms/mfa-email.json` et `e2e/realms/whiteprovider-altyssystems.json`).
  */
 
@@ -163,41 +164,32 @@ test.describe("passkeys (authentificateur virtuel Chromium)", () => {
         }
 
         await expectRedirectedWithCode(page);
+        await expectPersistentBrowserSession(page, REALM);
         expect(smtp.countTo("paul@whiteprovider.test")).toBe(mailsBefore);
     });
 });
 
-test.describe("Se souvenir de moi", () => {
+test.describe("Session navigateur renouvelable", () => {
     const realm = "whiteprovider-altyssystems";
 
-    async function login(page: Page, rememberMe: boolean) {
-        await page.goto(`/realms/${realm}/account/`);
-        await page.getByLabel("Identifiant ou adresse e-mail").fill("alice");
-        await page.getByLabel("Mot de passe", { exact: true }).fill("e2e-Collab-A-Password!");
-        if (rememberMe) {
-            await page.getByLabel("Se souvenir de moi").check();
+    test("rouvre l'espace compte et renouvelle le cookie", async ({ page, browser, baseURL }) => {
+        await openAccount(page, realm, "alice", "e2e-Collab-A-Password!");
+        const initialExpiry = await expectPersistentBrowserSession(page, realm);
+
+        const cookies = (await page.context().cookies()).filter(cookie => cookie.expires > 0);
+        const reopened = await browser.newContext({ baseURL, storageState: { cookies, origins: [] } });
+        try {
+            const accountPage = await reopened.newPage();
+            await expect(async () => {
+                await accountPage.goto(`/realms/${realm}/account/`);
+                await expect(accountPage.locator("#email")).toHaveValue("alice@whiteprovider.test");
+                expect(await expectPersistentBrowserSession(accountPage, realm)).toBeGreaterThan(
+                    initialExpiry
+                );
+            }).toPass({ timeout: 10_000 });
+        } finally {
+            await reopened.close();
         }
-        await page.getByRole("button", { name: "Se connecter", exact: true }).click();
-        await page.waitForURL(url => url.pathname.startsWith(`/realms/${realm}/account`));
-        const cookies = await page.context().cookies(KEYCLOAK_ORIGIN + `/realms/${realm}/`);
-        return { identity: cookies.find(cookie => cookie.name === "KEYCLOAK_IDENTITY"), cookies };
-    }
-
-    test("coché : session conservée 30 jours, même après fermeture du navigateur", async ({ page }) => {
-        const { identity, cookies } = await login(page, true);
-
-        expect(identity).toBeDefined();
-        const days = (identity!.expires - Date.now() / 1000) / 86_400;
-        expect(days).toBeGreaterThan(29);
-        expect(days).toBeLessThanOrEqual(30.01);
-        expect(cookies.some(cookie => cookie.name === "KEYCLOAK_REMEMBER_ME")).toBe(true);
-    });
-
-    test("non coché : cookie de session, fermé avec le navigateur", async ({ page }) => {
-        const { identity } = await login(page, false);
-
-        expect(identity).toBeDefined();
-        expect(identity!.expires).toBe(-1);
     });
 });
 

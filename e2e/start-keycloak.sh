@@ -61,6 +61,13 @@ if [ ! -f "$EMAIL_CODE_JAR" ]; then
 fi
 cp "$EMAIL_CODE_JAR" "$KC_HOME/providers/"
 
+BROWSER_SESSION_JAR="$ROOT/keycloak-extensions/browser-session/target/whiteprovider-browser-session.jar"
+if [ ! -f "$BROWSER_SESSION_JAR" ]; then
+    echo "Extension session navigateur absente : lancez d'abord « mvn -f keycloak-extensions/browser-session package »." >&2
+    exit 1
+fi
+cp "$BROWSER_SESSION_JAR" "$KC_HOME/providers/"
+
 # Clés de test publiques de Cloudflare (le widget passe toujours ; Siteverify répond « example.com »).
 export TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-1x00000000000000000000AA}"
 export TURNSTILE_SECRET="${TURNSTILE_SECRET:-1x0000000000000000000000000000000AA}"

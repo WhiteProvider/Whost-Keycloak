@@ -84,7 +84,7 @@ export const ChampsDeFormulaire: Story = {
                 capsLockLabel="Verrouillage des majuscules activé"
                 hint="12 caractères minimum."
             />
-            <Checkbox id="sb-remember" name="rememberMe" label="Se souvenir de moi" />
+            <Checkbox id="sb-terms" name="termsAccepted" label="J’accepte les conditions d’utilisation" />
             <Divider label="ou" />
         </form>
     )

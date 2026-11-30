@@ -57,6 +57,15 @@ export async function expectRedirectedWithCode(page: Page) {
     expect(url.searchParams.get("error")).toBeNull();
 }
 
+export async function expectPersistentBrowserSession(page: Page, realm: string) {
+    const cookies = await page.context().cookies(`${KEYCLOAK_ORIGIN}/realms/${realm}/`);
+    const identity = cookies.find(cookie => cookie.name === "KEYCLOAK_IDENTITY");
+    expect(identity).toBeDefined();
+    const days = (identity!.expires - Date.now() / 1000) / 86_400;
+    expect(days).toBeGreaterThan(90);
+    return identity!.expires;
+}
+
 export async function submitPassword(page: Page, username: string, password: string) {
     await page.getByLabel("Identifiant ou adresse e-mail").fill(username);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);

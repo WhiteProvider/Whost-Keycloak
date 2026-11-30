@@ -9,6 +9,9 @@
     "supportedLocales": ["fr", "en"],
     "defaultLocale": "fr",
     "registrationAllowed": true,
+    "rememberMe": true,
+    "ssoSessionIdleTimeoutRememberMe": 7776000,
+    "ssoSessionMaxLifespanRememberMe": 315360000,
     "browserFlow": "wp-browser-turnstile",
     "registrationFlow": "wp-registration-turnstile",
     "authenticationFlows": [

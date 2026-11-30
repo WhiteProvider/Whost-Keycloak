@@ -112,6 +112,15 @@ jobs:
                   path: keycloak-extensions/email-code/target/whiteprovider-email-code.jar
                   if-no-files-found: error
 
+            - name: Extension session navigateur (JAR)
+              run: mvn -B -f keycloak-extensions/browser-session/pom.xml package
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: browser-session-extension-jar
+                  path: keycloak-extensions/browser-session/target/whiteprovider-browser-session.jar
+                  if-no-files-found: error
+
     e2e:
         name: Bout en bout (Keycloak 26.8.2 local)
         needs: checks
@@ -148,6 +157,11 @@ jobs:
               with:
                   name: email-code-extension-jar
                   path: keycloak-extensions/email-code/target
+
+            - uses: actions/download-artifact@v4
+              with:
+                  name: browser-session-extension-jar
+                  path: keycloak-extensions/browser-session/target
 
             - name: Démarrage de Keycloak (base H2 jetable, realms de test)
               run: |

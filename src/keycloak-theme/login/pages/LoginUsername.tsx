@@ -1,5 +1,5 @@
 import { useScript } from "keycloakify/login/pages/LoginUsername.useScript";
-import { Checkbox, FormField, PrimaryButton, SecondaryButton, TextLink } from "@/components";
+import { FormField, PrimaryButton, SecondaryButton, TextLink } from "@/components";
 import { FingerprintIcon } from "@/components/icons";
 import { useSubmitGuard } from "@/lib/useSubmitGuard";
 import Template from "../Template";
@@ -67,15 +67,6 @@ export default function LoginUsername(props: PageProps<"login-username.ftl">) {
                             spellCheck={false}
                             error={fieldError(messagesPerField, "username")}
                             errorId="input-error"
-                        />
-                    )}
-
-                    {realm.rememberMe && !usernameHidden && (
-                        <Checkbox
-                            id="rememberMe"
-                            name="rememberMe"
-                            label={msg("rememberMe")}
-                            defaultChecked={!!login.rememberMe}
                         />
                     )}
 

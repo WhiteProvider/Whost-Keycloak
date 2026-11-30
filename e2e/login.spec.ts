@@ -1,5 +1,12 @@
 import { expect, test, UMAMI_ORIGIN, UMAMI_WEBSITE_ID } from "./fixtures";
-import { APP_ORIGIN, KEYCLOAK_ORIGIN, expectRedirectedWithCode, startLogin, withAppServer } from "./helpers";
+import {
+    APP_ORIGIN,
+    KEYCLOAK_ORIGIN,
+    expectPersistentBrowserSession,
+    expectRedirectedWithCode,
+    startLogin,
+    withAppServer
+} from "./helpers";
 
 /**
  * Parcours de connexion réels contre Keycloak, avec les realms de test de
@@ -41,6 +48,7 @@ test.describe("Espace de test (Whost-Theme)", () => {
         await expect(page.getByLabel("Identifiant ou adresse e-mail")).toBeVisible();
         await expect(page.getByLabel("Mot de passe", { exact: true })).toBeVisible();
         await expect(page.getByRole("link", { name: "Mot de passe oublié ?" })).toBeVisible();
+        await expect(page.getByRole("checkbox", { name: "Se souvenir de moi" })).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Se connecter", exact: true })).toBeVisible();
         await expect(page.getByRole("link", { name: "WhiteProvider", exact: true })).toBeVisible();
     });
@@ -165,6 +173,8 @@ test.describe("Fédération du realm de test vers WhiteProvider", () => {
         }
 
         await expectRedirectedWithCode(page);
+        await expectPersistentBrowserSession(page, "whiteprovider-altyssystems");
+        await expectPersistentBrowserSession(page, "workspace-e2e");
     });
 });
 
