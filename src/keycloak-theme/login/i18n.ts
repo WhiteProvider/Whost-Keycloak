@@ -41,6 +41,10 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             wpOr: "ou",
             wpCapsLockOn: "Verrouillage des majuscules activé",
             wpLoading: "Chargement…",
+            wpSsoContinueTitle: "Connexion en cours…",
+            wpSsoContinueDescription:
+                "Votre session est active. Vous allez être redirigé vers l’application.",
+            wpSsoContinueNow: "Continuer maintenant",
             wpSecurityNoticeTitle: "Connexion sécurisée",
             wpSecurityNoticeText:
                 "Vérifiez que l'adresse affichée est bien {0} avant de saisir vos identifiants. Nous ne vous demanderons jamais votre mot de passe par e-mail ou par téléphone.",
@@ -158,6 +162,9 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             wpOr: "or",
             wpCapsLockOn: "Caps Lock is on",
             wpLoading: "Loading…",
+            wpSsoContinueTitle: "Signing in…",
+            wpSsoContinueDescription: "Your session is active. We’re taking you back to the application.",
+            wpSsoContinueNow: "Continue now",
             wpSecurityNoticeTitle: "Secure sign-in",
             wpSecurityNoticeText:
                 "Make sure the address shown is {0} before entering your credentials. We will never ask for your password by email or phone.",

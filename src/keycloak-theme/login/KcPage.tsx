@@ -19,6 +19,7 @@ const LoginVerifyEmail = lazy(() => import("./pages/LoginVerifyEmail"));
 const LoginConfigTotp = lazy(() => import("./pages/LoginConfigTotp"));
 const LoginOtp = lazy(() => import("./pages/LoginOtp"));
 const LoginEmailCode = lazy(() => import("./pages/LoginEmailCode"));
+const SsoContinue = lazy(() => import("./pages/SsoContinue"));
 const WebauthnAuthenticate = lazy(() => import("./pages/WebauthnAuthenticate"));
 const WebauthnRegister = lazy(() => import("./pages/WebauthnRegister"));
 const LoginUpdateProfile = lazy(() => import("./pages/LoginUpdateProfile"));
@@ -94,6 +95,8 @@ function Page(props: { kcContext: KcContext; i18n: I18n }) {
             return <LoginOtp kcContext={kcContext} i18n={i18n} />;
         case "wp-login-email-code.ftl":
             return <LoginEmailCode kcContext={kcContext} i18n={i18n} />;
+        case "wp-sso-continue.ftl":
+            return <SsoContinue kcContext={kcContext} i18n={i18n} />;
         case "webauthn-authenticate.ftl":
             return <WebauthnAuthenticate kcContext={kcContext} i18n={i18n} />;
         case "webauthn-register.ftl":

@@ -10,6 +10,8 @@ export type KcContextExtension = {
 };
 
 export type KcContextExtensionPerPage = {
+    /** Transition après réutilisation d'une session SSO (extension `browser-session`). */
+    "wp-sso-continue.ftl": Record<never, never>;
     /** Page de l'extension `keycloak-extensions/email-code` (second facteur par e-mail). */
     "wp-login-email-code.ftl": {
         /** Adresse du compte, partiellement masquée. */

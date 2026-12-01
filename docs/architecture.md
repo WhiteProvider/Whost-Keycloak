@@ -43,7 +43,9 @@ Cloudflare avant de laisser Keycloak poursuivre. Activation par flux d'authentif
 
 **Session navigateur** (`keycloak-extensions/browser-session`, JAR `whiteprovider-browser-session.jar`) :
 active le cookie de session persistant de Keycloak après l'authentification. Les durées et l'activation
-se règlent dans [chaque realm](keycloak.md#connexion-persistante).
+se règlent dans [chaque realm](keycloak.md#connexion-persistante). Une seconde action, activable par
+realm, affiche brièvement un [écran de transition](keycloak.md#écran-de-transition-sso) lors d'une
+reconnexion SSO interactive.
 
 ## Arborescence
 

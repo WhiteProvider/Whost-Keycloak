@@ -13,6 +13,7 @@ const kcContextExtension: KcContextExtension = {
 };
 
 const kcContextExtensionPerPage: KcContextExtensionPerPage = {
+    "wp-sso-continue.ftl": {},
     "wp-login-email-code.ftl": {
         wpEmailCodeAddress: "m•••e@example.test",
         wpEmailCodeTtl: 5,

@@ -5,6 +5,7 @@ import {
     expectPersistentBrowserSession,
     expectRedirectedWithCode,
     startLogin,
+    submitPassword,
     withAppServer
 } from "./helpers";
 
@@ -145,6 +146,58 @@ test.describe("Espace de test (Whost-Theme)", () => {
 
         expect(foreignRequests).toEqual([]);
         expect(consoleErrors).toEqual([]);
+    });
+});
+
+test.describe("Transition lors d'une reconnexion SSO", () => {
+    test.beforeEach(async ({ page }) => {
+        await startLogin(page);
+        await submitPassword(page, "bob", "e2e-Bob-Password!");
+        await expectRedirectedWithCode(page);
+    });
+
+    test("affiche la session active puis reprend automatiquement le flux OIDC avec PKCE", async ({
+        page,
+        request
+    }) => {
+        const { state, verifier } = await startLogin(page);
+        await expect(page.getByRole("heading", { name: "Connexion en cours…" })).toBeVisible();
+        await expect(page.getByRole("status")).toHaveText(/Votre session est active/);
+        await expectRedirectedWithCode(page);
+
+        const callback = new URL(page.url());
+        expect(callback.searchParams.get("state")).toBe(state);
+        const token = await request.post("/realms/workspace-e2e/protocol/openid-connect/token", {
+            form: {
+                grant_type: "authorization_code",
+                client_id: "whost-e2e-client",
+                redirect_uri: `${APP_ORIGIN}/callback`,
+                code: callback.searchParams.get("code")!,
+                code_verifier: verifier
+            }
+        });
+        expect(token.ok()).toBe(true);
+    });
+
+    test("une demande silencieuse reste directe et prompt=login redemande le mot de passe", async ({
+        page
+    }) => {
+        await startLogin(page, { prompt: "none", waitForLoginPage: false });
+        await expectRedirectedWithCode(page);
+
+        await startLogin(page, { prompt: "login" });
+        await expect(page.getByLabel("Mot de passe", { exact: true })).toBeVisible();
+    });
+
+    test("termine sans code si le cookie de session a disparu", async ({ page }) => {
+        await startLogin(page);
+        await expect(page.getByRole("heading", { name: "Connexion en cours…" })).toBeVisible();
+        await page.context().clearCookies({ name: "KEYCLOAK_IDENTITY" });
+
+        await page.waitForURL(url => url.origin === APP_ORIGIN);
+        const callback = new URL(page.url());
+        expect(callback.searchParams.get("error")).toBe("access_denied");
+        expect(callback.searchParams.has("code")).toBe(false);
     });
 });
 

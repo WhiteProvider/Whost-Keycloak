@@ -1,6 +1,9 @@
 import { request } from "@playwright/test";
 
-const providerId = "wp-persistent-browser-session";
+const providers = [
+    { providerId: "wp-persistent-browser-session", name: "Persistent Browser Session (WhiteProvider)" },
+    { providerId: "wp-sso-continue", name: "SSO Sign-In Transition (WhiteProvider)" }
+];
 const realms = ["whiteprovider-altyssystems", "workspace-e2e", "mfa-email-e2e", "turnstile-e2e"];
 
 export default async function registerSessionProvider() {
@@ -26,11 +29,13 @@ export default async function registerSessionProvider() {
             const path = `/admin/realms/${realm}/authentication`;
             const configured = await api.get(`${path}/required-actions`, { headers });
             const actions = (await configured.json()) as { alias: string }[];
-            if (!actions.some(action => action.alias === providerId)) {
+            for (const provider of providers.filter(
+                ({ providerId }) => !actions.some(action => action.alias === providerId)
+            )) {
                 // L'API ajoute le fournisseur aux actions natives installées à l'import du realm.
                 await api.post(`${path}/register-required-action`, {
                     headers,
-                    data: { providerId, name: "Persistent Browser Session (WhiteProvider)" }
+                    data: provider
                 });
             }
         }

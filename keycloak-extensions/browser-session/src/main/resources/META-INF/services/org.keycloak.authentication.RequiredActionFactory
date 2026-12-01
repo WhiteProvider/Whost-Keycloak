@@ -1,1 +1,2 @@
 net.whiteprovider.identity.session.PersistentBrowserSession
+net.whiteprovider.identity.session.SsoContinue

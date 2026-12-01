@@ -251,6 +251,19 @@ La déconnexion ou la révocation dans _Sessions_ ferme la session. Supprimer le
 automatique dans le navigateur. Une application avec sa propre expiration peut demander une nouvelle
 autorisation et réutiliser la session Keycloak tant qu'elle est valide.
 
+### Écran de transition SSO
+
+Sur un realm qui utilise `Whost-Theme`, déployer l'image avec le thème et l'extension
+`whiteprovider-browser-session.jar` mis à jour. Dans _Authentication → Required actions_, choisir
+_Register_ puis _SSO Sign-In Transition (WhiteProvider)_. Garder _Enabled_ activé et _Default action_
+désactivé.
+
+Quand Keycloak réutilise une session pour une demande interactive OpenID Connect de type `code`, le
+thème affiche « Connexion en cours… » pendant environ 1,5 seconde. Il poursuit ensuite le flux de
+l'application avec le formulaire Keycloak natif. Le bouton « Continuer maintenant » permet de passer
+cette attente. Les demandes silencieuses (`prompt=none`) et les consoles Keycloak continuent leur
+flux habituel. La transition peut être activée indépendamment de la connexion persistante.
+
 ### Mot de passe oublié
 
 1. _Realm settings → Email_ : SMTP configuré (voir plus haut).
